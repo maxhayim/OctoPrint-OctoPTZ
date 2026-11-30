@@ -1,0 +1,44 @@
+/* OctoPTZ — uses OctoPrint's Bootstrap 2 styles; only layout additions here. */
+.octoptz-toolbar { margin-bottom: 6px; }
+.octoptz-toolbar select { margin-bottom: 0; }
+.octoptz-player { position: relative; background: #000; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+.octoptz-player video, .octoptz-player img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.octoptz-player canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.octoptz-player canvas.octoptz-selecting { cursor: crosshair; }
+.octoptz-player canvas.octoptz-clickable { cursor: pointer; }
+.octoptz-player.octoptz-flip-h video, .octoptz-player.octoptz-flip-h img { transform: scaleX(-1); }
+.octoptz-player.octoptz-flip-v video, .octoptz-player.octoptz-flip-v img { transform: scaleY(-1); }
+.octoptz-player-msg { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, .6); color: #fff; padding: 2px 8px; border-radius: 3px; pointer-events: none; }
+.octoptz-player:fullscreen { aspect-ratio: auto; }
+.octoptz-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin: 0 4px; }
+.octoptz-dot-ok { background: #3a3; }
+.octoptz-dot-warn { background: #e93; }
+.octoptz-dot-bad { background: #c33; }
+.octoptz-dot-off { background: #999; }
+.octoptz-volume { width: 80px; vertical-align: middle; }
+.octoptz-status-strip { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; }
+.octoptz-meter { display: inline-block; width: 60px; height: 8px; background: #ddd; vertical-align: middle; border-radius: 4px; overflow: hidden; }
+.octoptz-meter span { display: block; height: 100%; }
+.octoptz-meter span.ok { background: #3a3; }
+.octoptz-meter span.low { background: #e93; }
+.octoptz-panel fieldset { margin-bottom: 10px; }
+.octoptz-panel legend { font-size: 15px; line-height: 26px; margin-bottom: 6px; }
+.octoptz-pad { display: grid; grid-template-columns: repeat(3, 44px); grid-gap: 4px; margin-bottom: 6px; user-select: none; }
+.octoptz-pad .btn { height: 40px; padding: 0; touch-action: none; }
+.octoptz-row { margin: 4px 0; }
+.octoptz-row .btn[data-ptz] { touch-action: none; user-select: none; }
+.octoptz-small { font-size: 12px; }
+.octoptz-nowrap { white-space: nowrap; }
+.octoptz-outputs code { word-break: break-all; white-space: normal; font-size: 11px; }
+.octoptz-presets li { padding: 2px 0; }
+.octoptz-sections { flex-wrap: wrap; }
+.octoptz-sections > li > a { padding: 4px 8px; margin-bottom: 2px; }
+.octoptz-mono { font-family: monospace; font-size: 11px; }
+.octoptz-diag { max-height: 320px; overflow: auto; }
+.octoptz-editor { border: 1px solid #ddd; padding: 10px; border-radius: 4px; }
+.octoptz-event { border-bottom: 1px solid #eee; padding: 6px 0; }
+.octoptz-steps li { margin-bottom: 6px; }
+.octoptz-webcam-view { position: relative; }
+.octoptz-webcam-view img { width: 100%; }
+.octoptz-webcam-pad { position: absolute; right: 6px; bottom: 6px; opacity: .8; }
+.octoptz-webcam-pad .btn { touch-action: none; user-select: none; }

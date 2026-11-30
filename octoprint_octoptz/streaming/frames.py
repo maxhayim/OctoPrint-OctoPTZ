@@ -68,6 +68,7 @@ class FrameTap:
         self._lock = threading.Lock()
         self.frames_total = 0
         self._fps_window: List[float] = []
+        self._subscribers: List[Callable[[bytes], None]] = []
 
     @property
     def name(self) -> str:
@@ -89,6 +90,33 @@ class FrameTap:
             self.frames_total += 1
             self._fps_window = [t for t in self._fps_window if now - t < 5.0] + [now]
             self._cond.notify_all()
+            subscribers = list(self._subscribers)
+        for cb in subscribers:
+            try:
+                cb(frame)
+            except Exception:  # noqa: BLE001 — a broken viewer must not stop the tap
+                pass
+
+    def subscribe(self, callback: Callable[[bytes], None]):
+        """Push every new frame to ``callback`` (called on the reader thread;
+        it must return quickly). Keeps the tap running until unsubscribed."""
+        with self._cond:
+            self._subscribers.append(callback)
+        self.pin()
+        if self._frame is not None:
+            callback(self._frame)
+
+    def unsubscribe(self, callback: Callable[[bytes], None]):
+        with self._cond:
+            if callback in self._subscribers:
+                self._subscribers.remove(callback)
+            else:
+                return
+        self.unpin()
+
+    @property
+    def viewers(self) -> int:
+        return len(self._subscribers)
 
     def ensure_running(self):
         with self._lock:
@@ -159,4 +187,4 @@ class FrameTap:
         return {"running": bool(self._proc and self._proc.state == "running"),
                 "fps": round(len(recent) / 5.0, 1), "frames": self.frames_total,
                 "age": round(now - self._frame_time, 1) if self._frame_time else None,
-                "pinned": self._pinned}
+                "pinned": self._pinned, "viewers": len(self._subscribers)}

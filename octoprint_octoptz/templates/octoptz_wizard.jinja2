@@ -1,0 +1,21 @@
+<h3>OctoPTZ setup</h3>
+<p><strong>Follow. Control. Stream.</strong> OctoPTZ moves your motorised camera to follow the print and serves its video to OctoPrint, OBS and other apps.</p>
+<ol>
+    <li><strong>Media engine.</strong> OctoPTZ uses FFmpeg (install with <code>sudo apt install ffmpeg</code> if missing; OctoPi already has it) and MediaMTX.
+        <button class="btn btn-small" data-bind="click: installMediaMTX">Install MediaMTX</button>
+        <button class="btn btn-small" data-bind="click: loadDiagnostics">Check</button>
+        <!-- ko with: diagnostics -->
+        <ul class="octoptz-small" data-bind="foreach: dependencies.problems || []"><li class="text-warning" data-bind="text: $data"></li></ul>
+        <p class="text-success octoptz-small" data-bind="visible: (dependencies.problems || []).length === 0">FFmpeg and MediaMTX found.</p>
+        <!-- /ko -->
+    </li>
+    <li><strong>Cameras.</strong> <button class="btn btn-small" data-bind="click: discover, enable: !discovering()">Discover cameras</button>
+        <!-- ko with: discovered -->
+        <ul data-bind="foreach: usb"><li><span data-bind="text: name + ' — ' + device"></span> <a href="#" data-bind="click: function() { $root.addCamera($data); $root.saveCamera() }">add</a></li></ul>
+        <ul data-bind="foreach: onvif"><li><span data-bind="text: host"></span> <a href="#" data-bind="click: function() { $root.addCamera({host: host, name: 'Camera ' + host}); $root.saveCamera() }">add</a> (set its login afterwards)</li></ul>
+        <!-- /ko -->
+        <p class="help-block">You can add and edit cameras any time under Settings → OctoPTZ → Cameras.</p>
+    </li>
+    <li><strong>Network access.</strong> Media ports start out reachable from this computer only. To use OBS on another computer, change it under Settings → OctoPTZ → Security.</li>
+</ol>
+<p class="muted">Tracking needs OpenCV; Diagnostics shows the one-line install command if it is missing.</p>

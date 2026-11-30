@@ -1,0 +1,349 @@
+<div class="octoptz-settings">
+<h3>OctoPTZ <small>Follow. Control. Stream. · v{{ plugin_octoptz_version }}</small></h3>
+
+<ul class="nav nav-pills octoptz-sections" data-bind="foreach: sections">
+    <li data-bind="css: {active: $parent.section() === id}"><a href="#" data-bind="click: function() { $parent.section(id) }, text: name"></a></li>
+</ul>
+
+<!-- ================================================================ General -->
+<div data-bind="visible: section() === 'general'">
+    <form class="form-horizontal" onsubmit="return false;">
+        <div class="control-group"><label class="control-label">Primary camera</label>
+            <div class="controls"><select data-bind="options: cameras, optionsText: 'name', optionsValue: 'id', optionsCaption: 'First camera', value: s.primary_camera"></select>
+            <span class="help-block">Used by print-event actions that don't name a camera.</span></div></div>
+        <div class="control-group"><label class="control-label">OctoPrint webcam</label>
+            <div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.webcam.provide"> Offer OctoPTZ cameras as OctoPrint webcams (Control tab, snapshots, timelapse)</label></div></div>
+        <div class="control-group"><label class="control-label">Keyboard shortcuts</label>
+            <div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.ui.keyboard"> Enable on the OctoPTZ tab</label></div></div>
+        <div class="control-group"><label class="control-label">Player</label>
+            <div class="controls"><select data-bind="value: s.ui.player"><option value="auto">WebRTC, fall back to MJPEG</option><option value="mjpeg">MJPEG only</option></select></div></div>
+        <div class="control-group"><label class="control-label">Tracking overlay</label>
+            <div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.ui.show_overlay"> Draw the tracked box on the live view</label></div></div>
+    </form>
+</div>
+
+<!-- ================================================================ Cameras -->
+<div data-bind="visible: section() === 'cameras'">
+    <!-- ko ifnot: editing -->
+    <table class="table table-condensed">
+        <thead><tr><th>Name</th><th>Video</th><th>Control</th><th></th></tr></thead>
+        <tbody data-bind="foreach: cameras">
+            <tr>
+                <td><span data-bind="text: name"></span> <span class="label label-info" data-bind="visible: $parent.s.primary_camera() === id">primary</span> <span class="label" data-bind="visible: !enabled">disabled</span></td>
+                <td data-bind="text: video.type"></td>
+                <td data-bind="text: control.driver"></td>
+                <td class="octoptz-nowrap">
+                    <button class="btn btn-mini" data-bind="click: $parent.editCamera">Edit</button>
+                    <div class="btn-group">
+                        <button class="btn btn-mini dropdown-toggle" data-toggle="dropdown">Test <span class="caret"></span></button>
+                        <ul class="dropdown-menu">
+                            <li><a href="#" data-bind="click: function() { $parent.testCamera($data, 'video') }">Video</a></li>
+                            <li><a href="#" data-bind="click: function() { $parent.testCamera($data, 'audio') }">Audio</a></li>
+                            <li><a href="#" data-bind="click: function() { $parent.testCamera($data, 'ptz') }">PTZ movement</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-mini" data-bind="click: $parent.setPrimary, visible: id">Primary</button>
+                    <button class="btn btn-mini btn-danger" data-bind="click: $parent.removeCamera"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <button class="btn btn-primary" data-bind="click: function() { addCamera() }"><i class="fas fa-plus"></i> Add camera</button>
+    <button class="btn" data-bind="click: discover, enable: !discovering()"><i class="fas fa-search"></i> <span data-bind="text: discovering() ? 'Searching…' : 'Discover cameras'"></span></button>
+    <!-- ko with: discovered -->
+    <div class="octoptz-discovered">
+        <h5>USB cameras</h5>
+        <ul data-bind="foreach: usb"><li><span data-bind="text: name + ' — ' + device"></span> <a href="#" data-bind="click: function() { $root.addCamera($data) }">add</a></li></ul>
+        <p class="muted" data-bind="visible: usb.length === 0">None found.</p>
+        <h5>ONVIF network cameras</h5>
+        <ul data-bind="foreach: onvif"><li><span data-bind="text: host"></span> <a href="#" data-bind="click: function() { $root.addCamera({host: host, name: 'Camera ' + host}) }">add</a></li></ul>
+        <p class="muted" data-bind="visible: onvif.length === 0">None found on this network segment.</p>
+        <h5>Microphones</h5>
+        <ul data-bind="foreach: audio"><li data-bind="text: name + ' (' + device + ')'"></li></ul>
+        <!-- ko foreach: notes --><p class="text-warning" data-bind="text: $data"></p><!-- /ko -->
+    </div>
+    <!-- /ko -->
+    <p class="help-block">Cameras are saved when you press <strong>Save</strong> at the bottom of the settings dialog.</p>
+    <!-- /ko -->
+
+    <!-- ko with: editing -->
+    <div class="octoptz-editor">
+        <form class="form-horizontal" onsubmit="return false;">
+            <div class="control-group"><label class="control-label">Name</label><div class="controls"><input type="text" data-bind="value: name"> <label class="checkbox inline"><input type="checkbox" data-bind="checked: enabled"> Enabled</label></div></div>
+            <h4>Video source</h4>
+            <div class="control-group"><label class="control-label">Type</label><div class="controls"><select data-bind="options: $parent.videoTypes, optionsText: 'name', optionsValue: 'id', value: video.type"></select></div></div>
+            <div class="control-group" data-bind="visible: video.type() === 'usb'"><label class="control-label">Device</label><div class="controls"><input type="text" placeholder="/dev/video0" data-bind="value: video.device">
+                <select class="input-small" data-bind="value: video.input_format"><option value="">auto format</option><option value="mjpeg">MJPEG</option><option value="h264">H.264 (passthrough)</option><option value="yuyv422">YUYV</option></select></div></div>
+            <div class="control-group" data-bind="visible: video.type() === 'usb'"><label class="control-label">Capture size / fps</label><div class="controls"><input type="number" class="input-mini" data-bind="value: video.width"> × <input type="number" class="input-mini" data-bind="value: video.height"> @ <input type="number" class="input-mini" data-bind="value: video.fps"> fps</div></div>
+            <div class="control-group" data-bind="visible: ['usb','push'].indexOf(video.type()) < 0"><label class="control-label">URL</label><div class="controls"><input type="text" class="input-xxlarge" data-bind="value: video.url" placeholder="rtsp://192.168.1.50:554/stream1"></div></div>
+            <div class="control-group" data-bind="visible: ['usb','push'].indexOf(video.type()) < 0"><label class="control-label">Video login</label><div class="controls"><input type="text" class="input-medium" placeholder="username" data-bind="value: video.username"> <input type="password" class="input-medium" placeholder="password" data-bind="value: video.password" autocomplete="new-password"></div></div>
+            <div class="control-group" data-bind="visible: video.type() === 'jpeg'"><label class="control-label">Poll interval (s)</label><div class="controls"><input type="number" step="0.1" min="0.1" class="input-mini" data-bind="value: video.poll_interval"></div></div>
+            <div class="control-group" data-bind="visible: video.type() === 'rtsp'"><label class="control-label">RTSP transport</label><div class="controls"><select data-bind="value: video.rtsp_transport"><option value="">automatic</option><option value="tcp">TCP</option><option value="udp">UDP</option></select></div></div>
+            <div class="control-group" data-bind="visible: ['usb','mjpeg','http','jpeg'].indexOf(video.type()) >= 0"><label class="control-label">Encode</label><div class="controls">output <input type="number" class="input-mini" data-bind="value: video.out_width"> × <input type="number" class="input-mini" data-bind="value: video.out_height"> (0 = source) · <input type="number" class="input-mini" data-bind="value: video.bitrate_kbps"> kbit/s (0 = profile)</div></div>
+            <p class="help-block" data-bind="visible: video.type() === 'push'">Point the camera or encoder at the "Publish into OctoPTZ" URL shown on the OctoPTZ tab (user <code>publisher</code>, password under Security).</p>
+
+            <h4>Audio</h4>
+            <div class="control-group"><label class="control-label">Audio</label><div class="controls">
+                <label class="checkbox inline"><input type="checkbox" data-bind="checked: audio.enabled"> Include audio</label>
+                <select class="input-small" data-bind="value: audio.codec"><option value="aac">AAC</option><option value="opus">Opus</option><option value="copy">passthrough</option></select>
+                <input type="text" class="input-small" placeholder="hw:1,0 (USB mic)" data-bind="value: audio.device, visible: video.type() === 'usb'"></div></div>
+
+            <h4>PTZ control</h4>
+            <div class="control-group"><label class="control-label">Driver</label><div class="controls">
+                <select data-bind="options: $parent.drivers, optionsText: 'name', optionsValue: 'key', value: control.driver, event: {change: $parent.driverChanged}"></select></div></div>
+            <!-- ko foreach: $parent.controlFields -->
+            <div class="control-group"><label class="control-label" data-bind="text: label"></label><div class="controls">
+                <!-- ko if: type === 'boolean' --><input type="checkbox" data-bind="checked: value"><!-- /ko -->
+                <!-- ko if: type === 'select' --><select data-bind="options: options, value: value"></select><!-- /ko -->
+                <!-- ko if: type === 'number' --><input type="number" class="input-small" data-bind="value: value"><!-- /ko -->
+                <!-- ko if: type === 'string' && secret --><input type="password" autocomplete="new-password" data-bind="value: value"><!-- /ko -->
+                <!-- ko if: type === 'string' && !secret --><input type="text" data-bind="value: value"><!-- /ko -->
+            </div></div>
+            <!-- /ko -->
+            <!-- ko if: $parent.editDriver() && $parent.editDriver().needs_declared_capabilities -->
+            <div class="control-group"><label class="control-label">This camera supports</label><div class="controls">
+                <!-- ko foreach: $parent.capabilityKeys --><label class="checkbox inline"><input type="checkbox" data-bind="checked: $parents[1].declared[$data]"> <span data-bind="text: $data"></span></label><!-- /ko -->
+                <span class="help-block">This protocol can't report capabilities, so tick only what the camera really does.</span></div></div>
+            <div class="control-group"><label class="control-label">Request templates (JSON)</label><div class="controls"><textarea rows="8" class="input-xxlarge octoptz-mono" data-bind="value: $parent.templatesJson"></textarea>
+                <span class="help-block">Actions: continuous, stop, absolute, relative, goto_preset, set_preset, position. Fields: {pan} {tilt} {zoom} {speed} {speed_int} {pan_dir} {tilt_dir} {zoom_dir} {preset} {name}. See docs/cameras/http-mqtt.md.</span></div></div>
+            <!-- /ko -->
+            <div class="control-group"><label class="control-label">Zoom type</label><div class="controls"><select data-bind="value: $parent.declaredZoom"><option value="unspecified">Not reported by camera</option><option value="optical">Optical</option><option value="digital">Camera digital zoom</option><option value="none">No zoom</option></select>
+                <span class="help-block">Only used when the protocol doesn't say. OctoPTZ never simulates zoom or movement by cropping.</span></div></div>
+
+            <h4>Outputs</h4>
+            <div class="control-group"><label class="control-label">Options</label><div class="controls">
+                <label class="checkbox"><input type="checkbox" data-bind="checked: outputs.webcam"> Offer as OctoPrint webcam</label>
+                <label class="checkbox"><input type="checkbox" data-bind="checked: outputs.record"> Record continuously</label>
+                <label class="checkbox"><input type="checkbox" data-bind="checked: outputs.always_available"> Keep outputs alive while the camera reconnects (FFmpeg-ingested cameras)</label></div></div>
+            <div class="control-group"><label class="control-label">MJPEG / snapshots</label><div class="controls"><input type="number" class="input-mini" data-bind="value: outputs.mjpeg_fps"> fps, <input type="number" class="input-mini" data-bind="value: outputs.mjpeg_width"> px wide (0 = profile), quality <input type="number" min="2" max="31" class="input-mini" data-bind="value: outputs.jpeg_quality"> (2 best)</div></div>
+            <div class="control-group"><label class="control-label">Publish to</label><div class="controls">
+                <table class="table table-condensed"><tbody data-bind="foreach: outputs.forward">
+                    <tr><td><input type="text" class="input-small" placeholder="name" data-bind="value: name"></td>
+                        <td><input type="text" class="input-large" placeholder="rtmp://…" data-bind="value: url"></td>
+                        <td><input type="password" class="input-medium" placeholder="stream key" autocomplete="new-password" data-bind="value: stream_key"></td>
+                        <td><label class="checkbox"><input type="checkbox" data-bind="checked: audio"> audio</label></td>
+                        <td><label class="checkbox"><input type="checkbox" data-bind="checked: enabled"> on</label></td>
+                        <td><button class="btn btn-mini" data-bind="click: $parents[1].removeForward"><i class="fas fa-trash-alt"></i></button></td></tr>
+                </tbody></table>
+                <button class="btn btn-mini" data-bind="click: $parent.addForward">Add publish target</button>
+                <span class="help-block">YouTube: rtmp://a.rtmp.youtube.com/live2 · Twitch: rtmp://live.twitch.tv/app. The stream is forwarded as-is (no re-encode).</span></div></div>
+
+            <div class="text-error" data-bind="text: $parent.editError"></div>
+            <button class="btn btn-primary" data-bind="click: $parent.saveCamera">Done</button>
+            <button class="btn" data-bind="click: $parent.cancelEdit">Cancel</button>
+        </form>
+    </div>
+    <!-- /ko -->
+</div>
+
+<!-- ================================================================ Drivers -->
+<div data-bind="visible: section() === 'drivers'">
+    <p>Camera control drivers. Each camera picks one under <em>Cameras → Edit → PTZ control</em>; video is configured separately.</p>
+    <table class="table table-condensed"><tbody data-bind="foreach: drivers">
+        <tr><td><strong data-bind="text: name"></strong></td><td><code data-bind="text: key"></code></td><td data-bind="text: needs_declared_capabilities ? 'capabilities declared by you' : 'capabilities detected'"></td></tr>
+    </tbody></table>
+    <p class="help-block">Verified camera models are listed in <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ/blob/main/docs/compatibility.md" target="_blank" rel="noopener">the compatibility matrix</a>. Developers can add drivers (docs/developer/drivers.md).</p>
+</div>
+
+<!-- ================================================================ Tracking -->
+<div data-bind="visible: section() === 'tracking'">
+    <p class="help-block">Defaults for every camera. Per-camera overrides live in the camera's <code>tracking</code> block (Advanced).</p>
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.tracking_defaults">
+        <div class="control-group"><label class="control-label">Sensitivity</label><div class="controls"><input type="range" min="0" max="1" step="0.05" data-bind="value: sensitivity"> <span data-bind="text: sensitivity"></span></div></div>
+        <div class="control-group"><label class="control-label">Pan / tilt / zoom speed</label><div class="controls"><input type="number" step="0.05" class="input-mini" data-bind="value: pan_speed"> <input type="number" step="0.05" class="input-mini" data-bind="value: tilt_speed"> <input type="number" step="0.05" class="input-mini" data-bind="value: zoom_speed"></div></div>
+        <div class="control-group"><label class="control-label">Smoothing</label><div class="controls"><input type="range" min="0" max="0.9" step="0.05" data-bind="value: smoothing"> <span data-bind="text: smoothing"></span></div></div>
+        <div class="control-group"><label class="control-label">Dead zone</label><div class="controls"><input type="number" step="0.01" class="input-mini" data-bind="value: dead_zone"> <span class="help-inline">fraction of half the frame; no movement inside it</span></div></div>
+        <div class="control-group"><label class="control-label">Minimum movement</label><div class="controls"><input type="number" step="0.005" class="input-mini" data-bind="value: min_move"></div></div>
+        <div class="control-group"><label class="control-label">Max moves per second</label><div class="controls"><input type="number" step="0.1" class="input-mini" data-bind="value: max_move_hz"></div></div>
+        <div class="control-group"><label class="control-label">Cooldown after move (s)</label><div class="controls"><input type="number" step="0.1" class="input-mini" data-bind="value: cooldown"></div></div>
+        <div class="control-group"><label class="control-label">Confidence threshold</label><div class="controls"><input type="number" step="0.05" class="input-mini" data-bind="value: confidence_threshold"></div></div>
+        <div class="control-group"><label class="control-label">Framing</label><div class="controls"><label class="checkbox inline"><input type="checkbox" data-bind="checked: auto_zoom"> Automatic zoom</label> target height <input type="number" step="0.05" class="input-mini" data-bind="value: target_size"> of frame</div></div>
+        <div class="control-group"><label class="control-label">Target loss</label><div class="controls"><select data-bind="value: target_loss"><option value="hold">Hold position</option><option value="overview">Go to overview</option><option value="telemetry">Aim from printer position (needs printer calibration)</option></select> after <input type="number" step="0.5" class="input-mini" data-bind="value: lost_timeout"> s</div></div>
+        <div class="control-group"><label class="control-label">Manual override</label><div class="controls"><select data-bind="value: resume_policy"><option value="delay">Resume tracking after a delay</option><option value="immediate">Resume immediately</option><option value="manual">Resume only when I say so</option></select> <input type="number" class="input-mini" data-bind="value: override_seconds"> s</div></div>
+        <div class="control-group"><label class="control-label">Processing</label><div class="controls"><input type="number" step="0.5" class="input-mini" data-bind="value: fps"> frames/s, max latency <input type="number" step="100" class="input-mini" data-bind="value: max_latency_ms"> ms, downscale <select class="input-mini" data-bind="value: reduce"><option value="1">1×</option><option value="2">½</option><option value="4">¼</option><option value="8">⅛</option></select></div></div>
+        <div class="control-group"><label class="control-label">Image gain</label><div class="controls">pan <input type="number" step="0.01" class="input-mini" data-bind="value: pan_gain"> tilt <input type="number" step="0.01" class="input-mini" data-bind="value: tilt_gain"> <span class="help-inline">set automatically by Calibration → Direction</span></div></div>
+    </form>
+    <p class="help-block">Regions of interest and excluded regions are drawn per camera in Calibration → Printing area.</p>
+</div>
+
+<!-- ================================================================ Calibration -->
+<div data-bind="visible: section() === 'calibration'">
+    <p>Camera: <select data-bind="options: cameras, optionsText: 'name', optionsValue: 'id', value: calCamera"></select>
+       <span class="help-inline">Save new cameras first. Move the camera on the OctoPTZ tab between steps.</span></p>
+    <ol class="octoptz-steps">
+        <li><strong>Printing area.</strong> On the OctoPTZ tab, use “Select target” to check framing; the area/exclusion editor stores <code>roi</code> and <code>exclusions</code> (0–1 boxes) in the camera's tracking block (Advanced).</li>
+        <li><strong>Orientation.</strong> Flip/rotate the picture: <button class="btn btn-mini" data-bind="click: function() { calibrate('save', {values: {flip_h: true}}) }">Flip H</button> <button class="btn btn-mini" data-bind="click: function() { calibrate('save', {values: {flip_v: true}}) }">Flip V</button> <button class="btn btn-mini" data-bind="click: function() { calibrate('save', {values: {flip_h: false, flip_v: false}}) }">Reset</button></li>
+        <li><strong>Movement range.</strong> Shown under Capabilities on the OctoPTZ tab (reported by the camera).</li>
+        <li><strong>Movement direction.</strong> OctoPTZ makes two small test moves and measures how the picture shifts (needs OpenCV). <button class="btn btn-mini btn-primary" data-bind="click: function() { calibrate('direction') }">Run</button></li>
+        <li><strong>Printer ↔ camera (optional).</strong> Printer type <select class="input-medium" data-bind="value: printerArch"><option value="cartesian">Cartesian (gantry)</option><option value="corexy">CoreXY</option><option value="bedslinger">Bed-slinger</option><option value="delta">Delta</option></select>.
+            Jog the printer yourself, centre the nozzle in the view, then <button class="btn btn-mini" data-bind="click: calPrinterPoint">Record point</button> (4+ points, 3 for bed-slingers). <button class="btn btn-mini" data-bind="click: function() { calibrate('printer_reset') }">Reset</button></li>
+        <li><strong>Safe bounds.</strong> Drive to one corner limit <button class="btn btn-mini" data-bind="click: function() { calibrate('bound_min') }">Store minimum</button>, then the other <button class="btn btn-mini" data-bind="click: function() { calibrate('bound_max') }">Store maximum</button></li>
+        <li><strong>Overview position.</strong> Frame the whole printer, then <button class="btn btn-mini" data-bind="click: function() { calibrate('overview') }">Store overview</button> <button class="btn btn-mini" data-bind="click: function() { calibrate('home') }">Store home</button></li>
+        <li><strong>Test tracking.</strong> Start Follow Printhead on the OctoPTZ tab and watch for calm, centred movement.</li>
+    </ol>
+    <pre class="octoptz-mono" data-bind="visible: calResult, text: calResult"></pre>
+</div>
+
+<!-- ================================================================ Streaming inputs -->
+<div data-bind="visible: section() === 'inputs'">
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.streaming">
+        <div class="control-group"><label class="control-label">Streaming</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: enabled"> Run the media engine</label></div></div>
+        <div class="control-group"><label class="control-label">FFmpeg</label><div class="controls"><input type="text" placeholder="auto (PATH)" data-bind="value: ffmpeg_path"></div></div>
+        <div class="control-group"><label class="control-label">MediaMTX</label><div class="controls"><input type="text" placeholder="auto (PATH or installed by OctoPTZ)" data-bind="value: mediamtx_path"> <button class="btn btn-small" data-bind="click: $parent.installMediaMTX">Install MediaMTX</button>
+            <span class="help-block">Downloads the official MediaMTX release for this machine into OctoPTZ's data folder and checks its SHA-256. No root needed.</span></div></div>
+        <div class="control-group"><label class="control-label">H.264 encoder</label><div class="controls"><select data-bind="value: encoder"><option value="auto">Automatic (hardware first)</option><option value="h264_v4l2m2m">Raspberry Pi hardware (v4l2m2m)</option><option value="h264_vaapi">VA-API</option><option value="h264_qsv">Intel Quick Sync</option><option value="h264_nvenc">NVIDIA NVENC</option><option value="libx264">Software (x264)</option></select>
+            <span class="help-block">Only used for USB, MJPEG, HTTP and JPEG cameras. RTSP/RTMP/SRT/HLS/WebRTC sources pass through untouched.</span></div></div>
+    </form>
+</div>
+
+<!-- ================================================================ Streaming outputs -->
+<div data-bind="visible: section() === 'outputs'">
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.streaming">
+        <div class="control-group"><label class="control-label">Protocols</label><div class="controls" data-bind="with: protocols">
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: rtsp"> RTSP</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: rtsps"> RTSPS</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: rtmp"> RTMP</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: rtmps"> RTMPS</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: srt"> SRT</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: webrtc"> WebRTC</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: hls"> HLS/LL-HLS</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: hls_classic"> Legacy HLS (MPEG-TS)</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: mjpeg"> MJPEG</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: snapshot"> JPEG snapshot</label>
+            <label class="checkbox inline"><input type="checkbox" data-bind="checked: http_ts"> HTTP video (MPEG-TS)</label>
+            <span class="help-block">RTSPS/RTMPS and HTTPS media need a certificate under Security.</span></div></div>
+        <div class="control-group"><label class="control-label">HLS variant</label><div class="controls"><select data-bind="value: hls_variant"><option value="lowLatency">LL-HLS (fMP4, also plays in normal HLS players)</option><option value="fmp4">HLS fMP4</option><option value="mpegts">HLS MPEG-TS</option></select></div></div>
+        <div class="control-group"><label class="control-label">Ports</label><div class="controls" data-bind="with: ports">
+            RTSP <input type="number" class="input-mini" data-bind="value: rtsp"> RTMP <input type="number" class="input-mini" data-bind="value: rtmp"> SRT <input type="number" class="input-mini" data-bind="value: srt"> HLS <input type="number" class="input-mini" data-bind="value: hls"> WebRTC <input type="number" class="input-mini" data-bind="value: webrtc"> WebRTC UDP <input type="number" class="input-mini" data-bind="value: webrtc_udp"><br>
+            RTSPS <input type="number" class="input-mini" data-bind="value: rtsps"> RTMPS <input type="number" class="input-mini" data-bind="value: rtmps"> API (local) <input type="number" class="input-mini" data-bind="value: api"></div></div>
+        <div class="control-group"><label class="control-label">Host name in URLs</label><div class="controls"><input type="text" placeholder="same as the browser uses" data-bind="value: public_host"></div></div>
+        <div class="control-group"><label class="control-label">WebRTC</label><div class="controls">extra host IPs <input type="text" class="input-large" data-bind="value: webrtc_additional_hosts" placeholder="comma separated"> STUN/TURN <input type="text" class="input-large" data-bind="value: ice_servers" placeholder="stun:stun.l.google.com:19302"></div></div>
+        <div class="control-group"><label class="control-label">HTTP video viewers</label><div class="controls"><input type="number" class="input-mini" data-bind="value: max_http_viewers"> at once</div></div>
+    </form>
+    <p class="help-block">Per-camera URLs, copy buttons and client instructions (OBS, VLC, Home Assistant, Frigate, Mainsail/Fluidd…) are on the OctoPTZ tab.</p>
+</div>
+
+<!-- ================================================================ Audio -->
+<div data-bind="visible: section() === 'audio'">
+    <p>Three different things, controlled separately:</p>
+    <ol>
+        <li><strong>Playback in OctoPrint</strong> — the speaker button on the OctoPTZ tab. Only affects your browser.</li>
+        <li><strong>Audio in redistributed streams</strong> — per camera (Cameras → Edit → Audio). Every camera also has a <code>-video</code> URL without audio, and publish targets have their own audio switch, so OBS can keep audio while YouTube gets none, or the other way round.</li>
+        <li><strong>The camera's microphone itself</strong> — only where the camera's protocol allows it.</li>
+    </ol>
+    <label class="checkbox"><input type="checkbox" data-bind="checked: s.audio.playback_muted_default"> Start browser playback muted</label>
+    <p class="help-block">WebRTC needs Opus audio. Cameras sending AAC get an on-demand <code>-opus</code> variant (audio-only transcode). Audio is never needed for tracking or video output.</p>
+</div>
+
+<!-- ================================================================ Presets -->
+<div data-bind="visible: section() === 'presets'">
+    <p>Presets are saved from the OctoPTZ tab. Native camera presets are used when the camera has them; otherwise OctoPTZ stores positions itself, but only for cameras that support absolute moves <em>and</em> report their position (anything else could not return reliably).</p>
+    <!-- ko foreach: cameras -->
+    <h5 data-bind="text: name"></h5>
+    <ul data-bind="foreach: presets"><li><span data-bind="text: name"></span> <span class="muted" data-bind="text: native_token !== undefined && native_token !== null ? '(camera preset ' + native_token + ')' : '(stored by OctoPTZ)'"></span></li></ul>
+    <!-- /ko -->
+    <p class="help-block">To recall a preset on a print event, add a “Recall preset” action under Print Events.</p>
+</div>
+
+<!-- ================================================================ Events -->
+<div data-bind="visible: section() === 'events'">
+    <p>What the cameras do when OctoPrint reports an event. These actions only move cameras and control streams; they never send anything to the printer.</p>
+    <!-- ko foreach: events -->
+    <div class="octoptz-event">
+        <strong data-bind="text: name"></strong> <a href="#" data-bind="click: $parent.addAction"><i class="fas fa-plus"></i> add action</a>
+        <!-- ko foreach: actions -->
+        <div class="octoptz-row">
+            <select class="input-medium" data-bind="options: $root.actionTypes, optionsText: 'name', optionsValue: 'id', value: action"></select>
+            <select class="input-medium" data-bind="visible: ['start_tracking','set_mode'].indexOf(action()) >= 0, options: $root.modes, value: mode"></select>
+            <input type="text" class="input-small" placeholder="preset name" data-bind="visible: action() === 'goto_preset', value: preset">
+            <input type="text" class="input-small" placeholder="target name" data-bind="visible: ['enable_output','disable_output'].indexOf(action()) >= 0, value: target">
+            <select class="input-medium" data-bind="options: $root.cameraChoices, optionsText: 'name', optionsValue: 'id', value: camera"></select>
+            <a href="#" data-bind="click: function() { $root.removeAction($parent, $data) }"><i class="fas fa-trash-alt"></i></a>
+        </div>
+        <!-- /ko -->
+    </div>
+    <!-- /ko -->
+</div>
+
+<!-- ================================================================ Recording -->
+<div data-bind="visible: section() === 'recording'">
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.streaming.recording">
+        <div class="control-group"><label class="control-label">Folder</label><div class="controls"><input type="text" class="input-xlarge" placeholder="OctoPTZ data folder/recordings" data-bind="value: path"></div></div>
+        <div class="control-group"><label class="control-label">Segment length</label><div class="controls"><input type="text" class="input-mini" data-bind="value: segment"> <span class="help-inline">e.g. 30m, 1h</span></div></div>
+        <div class="control-group"><label class="control-label">Delete after</label><div class="controls"><input type="text" class="input-mini" data-bind="value: retention"> <span class="help-inline">e.g. 7d; 0s keeps forever</span></div></div>
+        <div class="control-group"><label class="control-label">Storage limit</label><div class="controls"><input type="number" class="input-mini" data-bind="value: max_storage_gb"> GB</div></div>
+    </form>
+    <p class="help-block">Start/stop recording automatically with Print Events (“Start recording” on PrintStarted, “Stop recording” on PrintDone/Failed/Cancelled). Recordings are fragmented MP4 and download from the OctoPTZ tab.</p>
+</div>
+
+<!-- ================================================================ Timelapse -->
+<div data-bind="visible: section() === 'timelapse'">
+    <p>OctoPrint's own timelapse (including “on Z change”, i.e. layer-based) works with OctoPTZ cameras: pick an OctoPTZ camera as the snapshot webcam under <em>Settings → Webcam &amp; Timelapse</em>.</p>
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.timelapse">
+        <div class="control-group"><label class="control-label">Timelapse preset</label><div class="controls"><input type="text" class="input-medium" placeholder="preset name (optional)" data-bind="value: preset"> on camera <select data-bind="options: $parent.cameras, optionsText: 'name', optionsValue: 'id', optionsCaption: 'any', value: camera"></select>
+            <span class="help-block">Before each timelapse frame the camera goes to this preset and waits to settle. This moves only the camera, never the printer.</span></div></div>
+        <div class="control-group"><label class="control-label">Settle time (s)</label><div class="controls"><input type="number" step="0.1" class="input-mini" data-bind="value: settle_seconds"></div></div>
+    </form>
+</div>
+
+<!-- ================================================================ Performance -->
+<div data-bind="visible: section() === 'performance'">
+    <form class="form-horizontal" onsubmit="return false;">
+        <div class="control-group"><label class="control-label">Profile</label><div class="controls"><select data-bind="value: s.streaming.performance_profile"><option value="low">Low resource (Raspberry Pi 3/Zero 2)</option><option value="balanced">Balanced (Raspberry Pi 4/5)</option><option value="high">High performance (x86/ARM desktop)</option><option value="custom">Custom (Advanced)</option></select></div></div>
+        <div class="control-group"><label class="control-label">Slow down tracking above</label><div class="controls"><input type="number" class="input-mini" data-bind="value: s.performance.max_cpu_percent"> % CPU</div></div>
+        <div class="control-group"><label class="control-label">Pause tracking above</label><div class="controls"><input type="number" class="input-mini" data-bind="value: s.performance.suspend_cpu_percent"> % CPU or <input type="number" class="input-mini" data-bind="value: s.performance.max_memory_percent"> % memory</div></div>
+        <div class="control-group"><label class="control-label">Vision worker memory</label><div class="controls"><input type="number" class="input-mini" data-bind="value: s.performance.vision_memory_mb"> MB limit</div></div>
+    </form>
+    <p class="help-block">All video and vision work runs in separate, lower-priority processes. Printing always comes first: under load OctoPTZ lowers the tracking frame rate, then pauses tracking, while video keeps flowing.</p>
+</div>
+
+<!-- ================================================================ Security -->
+<div data-bind="visible: section() === 'security'">
+    <form class="form-horizontal" onsubmit="return false;" data-bind="with: s.streaming">
+        <div class="control-group"><label class="control-label">Network access</label><div class="controls"><select data-bind="value: bind_address"><option value="127.0.0.1">This computer only (default)</option><option value="0.0.0.0">LAN (all IPv4 interfaces)</option><option value="::">LAN (all interfaces, IPv6 too)</option></select>
+            <span class="help-block">Media ports (RTSP, RTMP, SRT, WebRTC, HLS). OctoPrint-served URLs (MJPEG, snapshot, player) follow OctoPrint itself.</span></div></div>
+        <div class="control-group"><label class="control-label">Stream access</label><div class="controls" data-bind="with: auth"><select data-bind="value: mode"><option value="credentials">Viewer password or stream token required</option><option value="open_read">Anyone who can reach the ports may watch</option></select></div></div>
+        <div class="control-group"><label class="control-label">Viewer login</label><div class="controls" data-bind="with: auth">user <code data-bind="text: read_user"></code> · password shown on the OctoPTZ tab (“Show credentials”) <button class="btn btn-mini" data-bind="click: function() { $root.rotate('read_password') }">New password</button></div></div>
+        <div class="control-group"><label class="control-label">Publisher login</label><div class="controls" data-bind="with: auth">user <code data-bind="text: publish_user"></code> <button class="btn btn-mini" data-bind="click: function() { $root.rotate('publish_password') }">New password</button></div></div>
+        <div class="control-group"><label class="control-label">TLS certificate</label><div class="controls" data-bind="with: tls"><input type="text" class="input-large" placeholder="/path/cert.pem" data-bind="value: cert"> <input type="text" class="input-large" placeholder="/path/key.pem" data-bind="value: key"></div></div>
+        <div class="control-group"><label class="control-label">HTTPS for WebRTC/HLS</label><div class="controls" data-bind="with: protocols"><label class="checkbox"><input type="checkbox" data-bind="checked: https_media"> Serve WebRTC and HLS over HTTPS (needed when OctoPrint itself is HTTPS)</label></div></div>
+    </form>
+    <h5>Stream tokens</h5>
+    <p class="help-block">For clients that can't log in to OctoPrint (OBS Browser Source, Home Assistant, other OctoPrints). Add <code>?token=…</code> to OctoPrint-served URLs, or use the token as password with user <code>token</code> on media ports.</p>
+    <table class="table table-condensed"><tbody data-bind="foreach: tokens"><tr><td data-bind="text: name"></td><td data-bind="text: new Date(created * 1000).toLocaleString()"></td><td><button class="btn btn-mini btn-danger" data-bind="click: $parent.deleteToken">Revoke</button></td></tr></tbody></table>
+    <div class="input-append"><input type="text" class="input-medium" placeholder="token name" data-bind="value: newTokenName"><button class="btn" data-bind="click: createToken">Create token</button></div>
+    <div class="alert alert-success" data-bind="visible: newToken">Copy now, it won't be shown again: <code data-bind="text: newToken"></code></div>
+</div>
+
+<!-- ================================================================ Diagnostics -->
+<div data-bind="visible: section() === 'diagnostics'">
+    <button class="btn" data-bind="click: loadDiagnostics"><i class="fas fa-stethoscope"></i> Run diagnostics</button>
+    <a class="btn" data-bind="attr: {href: reportUrl}" target="_blank"><i class="fas fa-download"></i> Download report</a>
+    <button class="btn" data-bind="click: restartMedia"><i class="fas fa-redo"></i> Restart media engine</button>
+    <select class="input-small" data-bind="value: s.logging.level"><option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option></select> log level
+    <p class="help-block">The report has passwords, tokens and stream keys removed.</p>
+    <!-- ko with: diagnostics -->
+    <table class="table table-condensed octoptz-small">
+        <tr><th>OctoPTZ / OctoPrint / Python</th><td data-bind="text: plugin_version + ' / ' + octoprint_version + ' / ' + python"></td></tr>
+        <tr><th>System</th><td data-bind="text: os + ' (' + architecture + ')'"></td></tr>
+        <tr><th>FFmpeg</th><td data-bind="text: (dependencies.ffmpeg && dependencies.ffmpeg.version) || 'missing'"></td></tr>
+        <tr><th>MediaMTX</th><td data-bind="text: (dependencies.mediamtx && dependencies.mediamtx.version) || 'missing'"></td></tr>
+        <tr><th>Encoder</th><td data-bind="text: (dependencies.encoder || 'none') + ' (available: ' + (dependencies.encoders || []).join(', ') + ')'"></td></tr>
+        <tr><th>OpenCV (tracking)</th><td><span data-bind="text: dependencies.opencv || 'missing'"></span> <code data-bind="visible: !dependencies.opencv, text: dependencies.opencv_install"></code></td></tr>
+        <tr><th>Problems</th><td><ul data-bind="foreach: dependencies.problems || []"><li data-bind="text: $data"></li></ul></td></tr>
+    </table>
+    <!-- /ko -->
+    <pre class="octoptz-mono octoptz-diag" data-bind="visible: diagnostics, text: diagnosticsJson"></pre>
+</div>
+
+<!-- ================================================================ Advanced -->
+<div data-bind="visible: section() === 'advanced'">
+    <h5>Export / import</h5>
+    <a class="btn" data-bind="attr: {href: exportUrl}" target="_blank">Export configuration</a>
+    <span class="help-inline">Credentials are left out unless you add <code>?secrets=1</code> to the link.</span>
+    <textarea rows="4" class="input-xxlarge octoptz-mono" placeholder="Paste an exported configuration" data-bind="value: importText"></textarea>
+    <button class="btn" data-bind="click: importConfig">Import</button>
+    <h5>Current configuration (read-only, credentials masked)</h5>
+    <pre class="octoptz-mono octoptz-diag" data-bind="text: advancedJson"></pre>
+</div>
+</div>

@@ -74,6 +74,15 @@ def install_mediamtx(dest_dir: str, version: str = MEDIAMTX_VERSION,
     return target
 
 
+def _as_list(value) -> List[str]:
+    """Accept a list or a comma/space separated string from the settings form."""
+    if not value:
+        return []
+    if isinstance(value, str):
+        value = value.replace(",", " ").split()
+    return [str(v).strip() for v in value if str(v).strip()]
+
+
 def _addr(bind: str, port: int) -> str:
     if ":" in bind and not bind.startswith("["):
         bind = f"[{bind}]"
@@ -121,13 +130,13 @@ def build_config(streaming: Dict, cameras: List[Dict], auth_url: str, ffmpeg: Op
         "webrtcAddress": _addr(bind, ports["webrtc"]),
         "webrtcLocalUDPAddress": _addr(bind, ports["webrtc_udp"]),
         "webrtcAllowOrigins": ["*"],
-        "webrtcAdditionalHosts": list(streaming.get("webrtc_additional_hosts") or []),
+        "webrtcAdditionalHosts": _as_list(streaming.get("webrtc_additional_hosts")),
         "srt": bool(proto.get("srt", True)),
         "srtAddress": _addr(bind, ports["srt"]),
         "moq": False,
         "paths": {},
     }
-    ice = streaming.get("ice_servers") or []
+    ice = _as_list(streaming.get("ice_servers"))
     if ice:
         cfg["webrtcICEServers2"] = [{"url": u} for u in ice]
     if have_tls:

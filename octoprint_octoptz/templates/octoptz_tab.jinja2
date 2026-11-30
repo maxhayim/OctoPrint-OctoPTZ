@@ -1,0 +1,173 @@
+<div class="octoptz" data-bind="visible: canView">
+    <!-- ko if: cameras().length === 0 -->
+    <div class="alert alert-info">
+        <strong>No cameras yet.</strong>
+        Add one in <a href="#" data-bind="click: function() { $('#navbar_show_settings').click(); }">Settings → OctoPTZ → Cameras</a>.
+    </div>
+    <!-- /ko -->
+    <!-- ko foreach: (status().media || {}).problems || [] -->
+    <div class="alert alert-error" data-bind="text: $data"></div>
+    <!-- /ko -->
+
+    <div class="row-fluid" data-bind="visible: cameras().length > 0">
+        <!-- Player -->
+        <div class="span8">
+            <div class="octoptz-toolbar">
+                <select class="input-medium" data-bind="options: cameras, optionsText: 'name', optionsValue: 'id', value: selectedId" title="Camera"></select>
+                <span class="octoptz-dot" data-bind="css: connectionClass" title="Camera connection"></span>
+                <span class="label" data-bind="text: playerMode, css: {'label-success': playerMode() === 'webrtc', 'label-info': playerMode() === 'mjpeg'}"></span>
+                <!-- ko if: camera() && camera().simulated -->
+                <span class="label label-warning" title="This is the simulated test driver, not a real camera">Simulated</span>
+                <!-- /ko -->
+                <span class="pull-right">
+                    <button class="btn btn-mini" data-bind="click: toggleMute" title="Mute playback in this browser only (stream outputs are not affected)">
+                        <i class="fas" data-bind="css: muted() ? 'fa-volume-mute' : 'fa-volume-up'"></i>
+                    </button>
+                    <input type="range" min="0" max="100" class="octoptz-volume" data-bind="value: volume, valueUpdate: 'input'" title="Playback volume (this browser only)">
+                    <button class="btn btn-mini" data-bind="click: fullscreen" title="Full screen"><i class="fas fa-expand"></i></button>
+                </span>
+            </div>
+            <div id="octoptz_player" class="octoptz-player" data-bind="css: {'octoptz-flip-h': camera() && camera().calibration && camera().calibration.flip_h, 'octoptz-flip-v': camera() && camera().calibration && camera().calibration.flip_v}">
+                <video id="octoptz_video" autoplay playsinline muted data-bind="visible: playerMode() !== 'mjpeg'"></video>
+                <img id="octoptz_mjpeg" alt="" data-bind="visible: playerMode() === 'mjpeg'">
+                <canvas id="octoptz_overlay" data-bind="css: {'octoptz-selecting': selectingTarget, 'octoptz-clickable': clickToCenter}"></canvas>
+                <div class="octoptz-player-msg" data-bind="visible: selectingTarget">Drag a box around the target to follow</div>
+            </div>
+            <div class="muted octoptz-small" data-bind="visible: playerError, text: playerError"></div>
+
+            <div class="octoptz-status-strip">
+                <span>Tracking: <strong data-bind="text: tracking().mode"></strong> (<span data-bind="text: tracking().state"></span>)</span>
+                <span title="Tracking confidence">
+                    <span class="octoptz-meter"><span data-bind="style: {width: confidencePct() + '%'}, css: confidencePct() >= 45 ? 'ok' : 'low'"></span></span>
+                    <span data-bind="text: confidencePct() + '%'"></span>
+                </span>
+                <span data-bind="visible: tracking().latency_ms">Latency <span data-bind="text: tracking().latency_ms"></span> ms</span>
+                <!-- ko if: tracking().manual_override -->
+                <span class="label label-warning">Manual override</span>
+                <a href="#" data-bind="click: resume, visible: canTrack">resume</a>
+                <!-- /ko -->
+                <!-- ko if: tracking().suspended -->
+                <span class="label label-important" title="System is busy; tracking pauses so printing is not affected">Tracking paused: high load</span>
+                <!-- /ko -->
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="span4 octoptz-panel">
+            <!-- ko if: caps().can_move || caps().has_zoom -->
+            <fieldset data-bind="visible: canControl">
+                <legend>Camera</legend>
+                <div class="octoptz-pad" data-bind="visible: caps().can_move">
+                    <button class="btn" data-ptz data-pan="-1" data-tilt="1" title="Up-left">&#8598;</button>
+                    <button class="btn" data-ptz data-pan="0" data-tilt="1" title="Tilt up (↑)" data-bind="enable: caps().tilt"><i class="fas fa-arrow-up"></i></button>
+                    <button class="btn" data-ptz data-pan="1" data-tilt="1" title="Up-right">&#8599;</button>
+                    <button class="btn" data-ptz data-pan="-1" data-tilt="0" title="Pan left (←)" data-bind="enable: caps().pan"><i class="fas fa-arrow-left"></i></button>
+                    <button class="btn btn-danger" data-bind="click: stop" title="Stop (space)"><i class="fas fa-stop"></i></button>
+                    <button class="btn" data-ptz data-pan="1" data-tilt="0" title="Pan right (→)" data-bind="enable: caps().pan"><i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-ptz data-pan="-1" data-tilt="-1" title="Down-left">&#8601;</button>
+                    <button class="btn" data-ptz data-pan="0" data-tilt="-1" title="Tilt down (↓)" data-bind="enable: caps().tilt"><i class="fas fa-arrow-down"></i></button>
+                    <button class="btn" data-ptz data-pan="1" data-tilt="-1" title="Down-right">&#8600;</button>
+                </div>
+                <div class="octoptz-row" data-bind="visible: caps().has_zoom">
+                    <button class="btn" data-ptz data-zoom="-1" title="Zoom out (-)"><i class="fas fa-search-minus"></i></button>
+                    <button class="btn" data-ptz data-zoom="1" title="Zoom in (+)"><i class="fas fa-search-plus"></i></button>
+                    <span class="muted octoptz-small" data-bind="text: zoomLabel"></span>
+                </div>
+                <div class="octoptz-row">
+                    <label class="octoptz-small">Speed <input type="range" min="0.05" max="1" step="0.05" data-bind="value: speed, valueUpdate: 'input'"></label>
+                </div>
+                <div class="octoptz-row">
+                    <button class="btn btn-small" data-bind="click: function() { ptzOp('home') }" title="Home (h)"><i class="fas fa-home"></i> Home</button>
+                    <button class="btn btn-small" data-bind="click: function() { ptzOp('overview') }" title="Overview (o)"><i class="fas fa-expand-arrows-alt"></i> Overview</button>
+                    <label class="checkbox inline octoptz-small"><input type="checkbox" data-bind="checked: clickToCenter"> Click to center</label>
+                </div>
+                <div class="muted octoptz-small" data-bind="text: positionText"></div>
+            </fieldset>
+            <!-- /ko -->
+            <!-- ko ifnot: caps().can_move || caps().has_zoom -->
+            <div class="alert">This camera has no PTZ control configured (video only).</div>
+            <!-- /ko -->
+
+            <fieldset data-bind="visible: canTrack() && caps().can_move">
+                <legend>Automatic tracking</legend>
+                <div class="octoptz-row">
+                    <select class="input-medium" data-bind="options: modes, optionsText: 'name', optionsValue: 'id', value: trackingMode"></select>
+                    <button class="btn btn-small" data-bind="click: applyMode, enable: !busy()">Apply</button>
+                    <button class="btn btn-small" data-bind="click: toggleTracking, text: trackingOn() ? 'Stop' : 'Start', css: trackingOn() ? 'btn-warning' : 'btn-primary', enable: !busy()" title="Toggle tracking (t)"></button>
+                </div>
+                <div class="octoptz-row">
+                    <button class="btn btn-small" data-bind="click: function() { selectingTarget(true) }"><i class="fas fa-crosshairs"></i> Select target</button>
+                    <label class="checkbox inline octoptz-small"><input type="checkbox" data-bind="checked: showOverlay, event: {change: function() { drawOverlay() }}"> Overlay</label>
+                </div>
+                <div class="text-error octoptz-small" data-bind="text: tracking().error, visible: tracking().error"></div>
+            </fieldset>
+
+            <fieldset data-bind="visible: presetsSupported">
+                <legend>Presets</legend>
+                <ul class="unstyled octoptz-presets" data-bind="foreach: presets">
+                    <li>
+                        <a href="#" data-bind="click: $parent.gotoPreset, text: name, enable: $parent.canControl"></a>
+                        <a href="#" class="pull-right muted" data-bind="click: $parent.deletePreset, visible: $parent.canControl" title="Delete"><i class="fas fa-trash-alt"></i></a>
+                    </li>
+                </ul>
+                <div class="input-append" data-bind="visible: canControl">
+                    <input type="text" class="input-small" placeholder="Preset name" data-bind="value: newPresetName">
+                    <button class="btn" data-bind="click: savePreset">Save current</button>
+                </div>
+            </fieldset>
+
+            <fieldset data-bind="visible: canRecord">
+                <legend>Capture</legend>
+                <button class="btn btn-small" data-bind="click: snapshot"><i class="fas fa-camera"></i> Snapshot</button>
+                <button class="btn btn-small" data-bind="click: toggleRecording, css: recording() ? 'btn-danger' : ''"><i class="fas fa-circle"></i> <span data-bind="text: recording() ? 'Stop recording' : 'Record'"></span></button>
+            </fieldset>
+        </div>
+    </div>
+
+    <div class="row-fluid" data-bind="visible: cameras().length > 0">
+        <div class="span6">
+            <h4>Stream outputs</h4>
+            <div class="alert alert-info octoptz-small" data-bind="visible: localOnly">
+                Media services only listen on this computer. To use them from OBS or another device, set
+                <em>Settings → OctoPTZ → Security → Network access</em> to “LAN”.
+            </div>
+            <label class="checkbox octoptz-small" data-bind="visible: canStreams"><input type="checkbox" data-bind="checked: reveal"> Show credentials in URLs</label>
+            <table class="table table-condensed octoptz-outputs">
+                <tbody data-bind="foreach: outputs">
+                    <tr>
+                        <td class="octoptz-nowrap" data-bind="text: label"></td>
+                        <td><code data-bind="text: url"></code><div class="muted octoptz-small" data-bind="text: notes, visible: notes"></div></td>
+                        <td><button class="btn btn-mini" data-bind="click: $parent.copy" title="Copy"><i class="fas fa-copy"></i></button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="span6">
+            <h4>Status</h4>
+            <table class="table table-condensed octoptz-small">
+                <tbody>
+                    <tr><th>Camera</th><td><span data-bind="text: camera() && camera().connected ? 'control connected' : 'control not connected'"></span>; <span data-bind="text: stream().ready ? 'video online' : 'video offline'"></span></td></tr>
+                    <tr><th>Driver</th><td data-bind="text: camera() && camera().driver_name"></td></tr>
+                    <tr><th>Printer</th><td data-bind="text: (status().printer || {}).state"></td></tr>
+                    <tr><th>Video</th><td><span data-bind="text: (stream().tracks || []).join(', ')"></span> · <span data-bind="text: stream().bitrate_kbps ? stream().bitrate_kbps + ' kbit/s' : '—'"></span> · preview <span data-bind="text: stream().tap ? stream().tap.fps + ' fps' : '—'"></span></td></tr>
+                    <tr><th>Viewers</th><td data-bind="text: stream().viewers || 0"></td></tr>
+                    <tr><th>Audio</th><td data-bind="text: camera() && camera().audio && camera().audio.enabled ? 'enabled (' + camera().audio.codec + ')' : 'off'"></td></tr>
+                    <tr><th>System</th><td>CPU <span data-bind="text: (status().system || {}).cpu"></span>% · memory <span data-bind="text: (status().system || {}).memory"></span>%</td></tr>
+                    <tr><th>Tracking</th><td><span data-bind="text: tracking().fps || 0"></span> fps · <span data-bind="text: tracking().process_ms || '—'"></span> ms per frame</td></tr>
+                    <tr><th>Capabilities</th><td>
+                        <span data-bind="visible: caps().pan" class="label">pan</span>
+                        <span data-bind="visible: caps().tilt" class="label">tilt</span>
+                        <span data-bind="visible: caps().has_zoom, text: zoomLabel" class="label"></span>
+                        <span data-bind="visible: caps().absolute" class="label">absolute</span>
+                        <span data-bind="visible: caps().relative" class="label">relative</span>
+                        <span data-bind="visible: caps().continuous" class="label">continuous</span>
+                        <span data-bind="visible: caps().position_feedback" class="label">position feedback</span>
+                        <span data-bind="visible: caps().presets" class="label">presets</span>
+                        <span data-bind="visible: caps().audio" class="label">audio</span>
+                    </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="muted octoptz-small">Keyboard: arrows move · +/− zoom · space stop · h home · o overview · t tracking</p>
+</div>

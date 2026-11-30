@@ -1,0 +1,17 @@
+<div id="octoptz_webcam_root" class="octoptz-webcam">
+    <div class="octoptz-toolbar" data-bind="visible: cameras().length > 1">
+        <select class="input-medium" data-bind="options: cameras, optionsText: 'name', optionsValue: 'id', value: selectedId"></select>
+    </div>
+    <div class="octoptz-webcam-view">
+        <img alt="OctoPTZ camera" data-bind="attr: {src: src}, visible: src">
+        <div class="octoptz-webcam-pad" data-bind="visible: canControl() && caps().can_move">
+            <button class="btn btn-mini" data-ptz data-pan="0" data-tilt="1"><i class="fas fa-arrow-up"></i></button>
+            <button class="btn btn-mini" data-ptz data-pan="-1" data-tilt="0"><i class="fas fa-arrow-left"></i></button>
+            <button class="btn btn-mini" data-ptz data-pan="1" data-tilt="0"><i class="fas fa-arrow-right"></i></button>
+            <button class="btn btn-mini" data-ptz data-pan="0" data-tilt="-1"><i class="fas fa-arrow-down"></i></button>
+            <button class="btn btn-mini" data-ptz data-zoom="1" data-bind="visible: caps().has_zoom"><i class="fas fa-search-plus"></i></button>
+            <button class="btn btn-mini" data-ptz data-zoom="-1" data-bind="visible: caps().has_zoom"><i class="fas fa-search-minus"></i></button>
+        </div>
+    </div>
+    <p class="muted" data-bind="visible: cameras().length === 0">No OctoPTZ cameras configured.</p>
+</div>

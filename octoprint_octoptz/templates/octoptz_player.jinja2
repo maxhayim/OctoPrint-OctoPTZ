@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OctoPTZ – {{ cam_id }}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  video, img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  img { display: none; }
+</style>
+</head>
+<body>
+<video id="v" autoplay playsinline {% if muted %}muted{% endif %}></video>
+<img id="m" alt="">
+<script>
+(function () {
+  "use strict";
+  var video = document.getElementById("v");
+  var img = document.getElementById("m");
+  var token = {{ token|tojson }};
+  var path = {{ path|tojson }};
+  var mjpeg = {{ mjpeg|tojson }};
+  var proto = {{ "true" if https else "false" }} ? "https:" : "http:";
+  var url = proto + "//" + location.hostname + ":" + {{ webrtc_port|int }} + "/" + path + "/whep";
+
+  function fallback() {
+    video.style.display = "none";
+    img.style.display = "block";
+    img.src = mjpeg;
+  }
+
+  function waitIce(pc) {
+    return new Promise(function (resolve) {
+      if (pc.iceGatheringState === "complete") return resolve();
+      pc.addEventListener("icegatheringstatechange", function () {
+        if (pc.iceGatheringState === "complete") resolve();
+      });
+      setTimeout(resolve, 2000);
+    });
+  }
+
+  function start() {
+    if (!window.RTCPeerConnection || (location.protocol === "https:" && proto === "http:")) return fallback();
+    var pc = new RTCPeerConnection();
+    pc.addTransceiver("video", {direction: "recvonly"});
+    pc.addTransceiver("audio", {direction: "recvonly"});
+    var stream = new MediaStream();
+    pc.ontrack = function (e) { stream.addTrack(e.track); video.srcObject = stream; };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed") { pc.close(); setTimeout(start, 3000); }
+    };
+    pc.createOffer()
+      .then(function (o) { return pc.setLocalDescription(o); })
+      .then(function () { return waitIce(pc); })
+      .then(function () {
+        return fetch(url, {method: "POST", body: pc.localDescription.sdp,
+          headers: {"Content-Type": "application/sdp", "Authorization": "Bearer " + token}});
+      })
+      .then(function (r) { if (r.status !== 201 && r.status !== 200) throw new Error(r.status); return r.text(); })
+      .then(function (sdp) { return pc.setRemoteDescription({type: "answer", sdp: sdp}); })
+      .catch(function () { pc.close(); fallback(); });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
