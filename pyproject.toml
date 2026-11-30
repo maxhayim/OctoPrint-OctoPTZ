@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OctoPrint-OctoPTZ"
+version = "0.1.0"
+description = "Follow. Control. Stream. Physical PTZ camera control, automatic 3D print tracking and multi-protocol streaming for OctoPrint."
+readme = { file = "README.md", content-type = "text/markdown" }
+authors = [{ name = "Max Hayim" }]
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.9,<4"
+keywords = ["octoprint", "ptz", "camera", "onvif", "visca", "rtsp", "webrtc", "3d printing"]
+classifiers = [
+    "Framework :: OctoPrint",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: POSIX :: Linux",
+]
+# Core dependencies only. Everything here must install cleanly through the
+# OctoPrint Plugin Manager on OctoPi (armv7/aarch64) and x86_64 Linux.
+dependencies = [
+    "requests>=2.25",
+    "pyserial>=3.4",
+    "psutil>=5.8",
+    "paho-mqtt>=1.6",
+]
+
+[project.optional-dependencies]
+# Computer-vision tracking. Wheels exist for x86_64/aarch64 on PyPI and for
+# armv7 on piwheels. Kept optional because a failed OpenCV build must never
+# block installing the plugin; Diagnostics shows the exact install command.
+tracking = ["opencv-python-headless>=4.5", "numpy>=1.21"]
+develop = ["pytest>=7", "OctoPrint>=1.10"]
+
+[project.entry-points."octoprint.plugin"]
+octoptz = "octoprint_octoptz"
+
+[project.urls]
+Homepage = "https://github.com/maxhayim/OctoPrint-OctoPTZ"
+Issues = "https://github.com/maxhayim/OctoPrint-OctoPTZ/issues"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["octoprint_octoptz", "octoprint_octoptz.*"]
+
+[tool.setuptools.package-data]
+octoprint_octoptz = ["static/**/*", "templates/**/*", "translations/**/*", "data/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: needs ffmpeg and mediamtx binaries on PATH",
+]
