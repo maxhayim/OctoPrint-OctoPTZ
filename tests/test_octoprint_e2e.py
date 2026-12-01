@@ -157,6 +157,8 @@ def test_full_plugin(server):
         assert marker in page.text, marker
     # the setup wizard is only offered while no camera is configured
     assert "wizard_plugin_octoptz" not in page.text
+    # rendering the page issues a fresh CSRF cookie; send the matching header from now on
+    s.headers["X-CSRF-Token"] = next(c.value for c in s.cookies if c.name.startswith("csrf_token"))
     js = s.get(url + "/static/webassets/packed_plugins.js")
     assert js.status_code == 200 and "OctoPTZSettingsViewModel" in js.text
 
