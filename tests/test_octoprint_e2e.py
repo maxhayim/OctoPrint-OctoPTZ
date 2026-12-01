@@ -48,7 +48,7 @@ def server(tmp_path_factory):
                                        "webrtc_udp", "srt", "api")}
     config = {
         "server": {"firstRun": False, "onlineCheck": {"enabled": False},
-                   "pluginBlacklist": {"enabled": False}, "seenWizards": {"octoptz": 1}},
+                   "pluginBlacklist": {"enabled": False}},
         "devel": {"virtualPrinter": {"enabled": True}},
         "plugins": {
             "virtual_printer": {"enabled": True, "okAfterResend": False, "throttle": 0.005},
@@ -149,6 +149,16 @@ def test_full_plugin(server):
         s.get(plug + "/status").json()), 60)
     cam = status["cameras"][0]
     assert cam["id"] == "printer1" and cam["simulated"] is True
+
+    # --- the UI renders: tab, settings and webcam templates, and the packed JS
+    page = s.get(url + "/")
+    assert page.status_code == 200
+    for marker in ("tab_plugin_octoptz", "settings_plugin_octoptz", "octoptz_webcam_root"):
+        assert marker in page.text, marker
+    # the setup wizard is only offered while no camera is configured
+    assert "wizard_plugin_octoptz" not in page.text
+    js = s.get(url + "/static/webassets/packed_plugins.js")
+    assert js.status_code == 200 and "OctoPTZSettingsViewModel" in js.text
 
     # --- settings API masks secrets
     settings = s.get(url + "/api/settings").json()["plugins"]["octoptz"]
