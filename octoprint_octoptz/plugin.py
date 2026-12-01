@@ -21,7 +21,7 @@ from .camera.capabilities import CapabilityError
 from .camera.drivers import DriverError, describe_drivers
 from .camera.manager import CameraManager
 from .recording.store import RecordingStore
-from .security import (MASK, RateLimiter, ValidationError, collect_secrets, mask_secrets, redact,
+from .security import (RateLimiter, ValidationError, collect_secrets, mask_secrets, redact,
                        restore_secrets, slugify, validate_path_name)
 from .settings import (CAMERA_TEMPLATE, DEFAULTS, SETTINGS_VERSION, camera_tracking,
                        export_config, fill_secrets, import_config, normalise_camera,
@@ -569,7 +569,7 @@ class OctoPTZPlugin(
             args.setdefault("zoom", 0.0)
             args["deadman"] = 1.5
         if op == "stop":
-            cmd = cam.submit("stop", {}, "manual")
+            cam.submit("stop", {}, "manual")
             return flask.jsonify(ok=True)
         if op in ("continuous",):
             cam.submit(op, args, "manual")  # fire-and-forget keeps hold-to-move responsive

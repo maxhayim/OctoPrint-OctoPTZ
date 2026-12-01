@@ -321,11 +321,14 @@ $(function () {
         };
 
         // ------------------------------------------------------------------ keyboard
-        var keyMap = {37: [-1, 0], 39: [1, 0], 38: [0, 1], 40: [0, -1]};
+        // Arrows and WASD (keyCodes, so layout-independent positions).
+        var keyMap = {37: [-1, 0], 39: [1, 0], 38: [0, 1], 40: [0, -1],
+                      65: [-1, 0], 68: [1, 0], 87: [0, 1], 83: [0, -1]};
         var keysDown = {};
         $(document).on("keydown.octoptz", function (e) {
             if (!self.tabActive || !self.settings.settings.plugins.octoptz.ui.keyboard()) return;
             if ($(e.target).is("input, textarea, select")) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (keyMap[e.which] && !keysDown[e.which]) {
                 keysDown[e.which] = true;
                 self.move(keyMap[e.which][0], keyMap[e.which][1], 0);
@@ -345,6 +348,9 @@ $(function () {
                 self.ptzOp("overview");
             } else if (e.key === "t") {
                 self.toggleTracking();
+            } else if (/^[1-9]$/.test(e.key)) {
+                var preset = self.presets()[parseInt(e.key, 10) - 1];
+                if (preset) self.gotoPreset(preset);
             }
         });
         $(document).on("keyup.octoptz", function (e) {

@@ -5,7 +5,7 @@ import pytest
 from octoprint_octoptz import security as S
 from octoprint_octoptz.camera.capabilities import CapabilityError
 from octoprint_octoptz.camera.drivers.simulated import SimulatedDriver
-from octoprint_octoptz.camera.manager import AUTO, Camera, CameraManager
+from octoprint_octoptz.camera.manager import Camera, CameraManager
 
 
 def test_mask_and_restore_by_id():

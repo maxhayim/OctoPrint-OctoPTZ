@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="OctoPTZ">
+  <circle cx="100" cy="100" r="94" fill="#13c100"/>
+  <!-- camera head -->
+  <rect x="52" y="58" width="96" height="56" rx="14" fill="#ffffff"/>
+  <circle cx="100" cy="86" r="21" fill="#13c100"/>
+  <circle cx="100" cy="86" r="11" fill="#ffffff"/>
+  <circle cx="100" cy="86" r="5" fill="#0b3d00"/>
+  <!-- yoke and base -->
+  <path d="M72 114 L72 128 Q72 136 80 136 L120 136 Q128 136 128 128 L128 114" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <rect x="84" y="140" width="32" height="12" rx="4" fill="#ffffff"/>
+  <!-- pan arrows -->
+  <path d="M30 86 L44 76 L44 96 Z" fill="#ffffff"/>
+  <path d="M170 86 L156 76 L156 96 Z" fill="#ffffff"/>
+  <!-- tilt arrow -->
+  <path d="M100 22 L90 36 L110 36 Z" fill="#ffffff"/>
+</svg>

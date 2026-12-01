@@ -306,6 +306,7 @@ def parse_amcrest_caps(text: str) -> Capabilities:
 
 def parse_amcrest_status(text: str) -> Position:
     kv = _kv_lines(text)
+
     # Amcrest firmware spells it "Postion"; accept both.
     def val(i):
         for key in (f"status.Postion[{i}]", f"status.Position[{i}]"):

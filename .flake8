@@ -1,0 +1,5 @@
+[flake8]
+max-line-length = 120
+# E127: aligned continuation lines are kept for readability
+extend-ignore = E127
+exclude = .git,__pycache__,build,dist,.venv

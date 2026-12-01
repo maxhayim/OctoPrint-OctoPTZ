@@ -12,7 +12,6 @@ import shutil
 import signal
 import socket
 import subprocess
-import sys
 import time
 
 import pytest
@@ -93,7 +92,6 @@ def server(tmp_path_factory):
     else:
         os.killpg(proc.pid, signal.SIGTERM)
         raise RuntimeError("OctoPrint did not start:\n" + (base / "server.out").read_text()[-3000:])
-    publisher = None
     try:
         yield {"url": url, "ports": ports, "base": base, "proc": proc}
     finally:
