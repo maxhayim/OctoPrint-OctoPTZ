@@ -9,7 +9,13 @@
 | 🧪 simulated | Covered only by the simulated head and unit tests on protocol bytes |
 | ❌ not supported | Known not to work, with the reason |
 
-> **As of 0.1.0, no camera is ✅ verified.** Every entry below is 🟡 or 🧪. Please send a [camera report](https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md) to move a camera up.
+> **No motorised PTZ camera is ✅ verified yet.** The only verified camera is a plain webcam (video only). Every PTZ entry below is 🟡 or 🧪. Please send a [camera report](https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md) to move a camera up.
+
+## Verified
+
+| Camera | Host | OctoPTZ | Video in | Control | Result |
+|---|---|---|---|---|---|
+| Logitech C920 (USB webcam, no motors) | Raspberry Pi 4 Model B, OctoPi 1.1.0, OctoPrint 2.0.2 | 0.1.0 | OctoPi's webcam MJPEG stream | none (video only) | ✅ H.264 via `h264_v4l2m2m`, MJPEG ~10 fps, snapshots, OctoPrint webcam in the Control tab. PTZ not applicable. |
 
 ## By protocol
 
@@ -25,7 +31,7 @@
 | Wyze via Docker Wyze Bridge | unit tests (fake bridge: position, absolute, relative) | ✔ | none | ✔ | ✔ | software | 🧪 |
 | Simulated | full end-to-end in OctoPrint | ✔ | ✔ | ✔ | ✔ | ✔ | testing only |
 
-## Camera models (all 🟡 expected)
+## PTZ camera models (all 🟡 expected)
 
 | Camera | Video | Control driver | Notes |
 |---|---|---|---|
@@ -37,7 +43,7 @@
 | Reolink E1 / E1 Zoom / RLC-823A | RTSP | Reolink | |
 | Wyze Cam Pan v1/v2/v3 | RTSP (from the bridge) | Wyze | needs Docker Wyze Bridge, see [cameras/wyze.md](cameras/wyze.md) |
 | DIY servo heads (ESPHome, Tasmota) | any | MQTT or HTTP | see [cameras/http-mqtt.md](cameras/http-mqtt.md) |
-| Plain webcams (no motors) | USB / any | none | video, streaming, snapshots and timelapse only |
+| Plain webcams (no motors) | USB / any | none | video, streaming, snapshots and timelapse only; ✅ Logitech C920 verified (above) |
 
 ## Reporting
 

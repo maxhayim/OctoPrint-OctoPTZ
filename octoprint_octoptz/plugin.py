@@ -544,7 +544,8 @@ class OctoPTZPlugin(
             media={"problems": self.media.problems if self.media else [],
                    "running": bool(self.supervisor.get("mediamtx"))},
             webrtc_port=(self._settings.get(["streaming", "ports"]) or {}).get("webrtc", 8889),
-            protocols=self._settings.get(["streaming", "protocols"]))
+            protocols=self._settings.get(["streaming", "protocols"]),
+            local_only=(self._settings.get(["streaming", "bind_address"]) or "127.0.0.1") in ("127.0.0.1", "::1"))
 
     @octoprint.plugin.BlueprintPlugin.route("/cameras/<cam_id>/ptz", methods=["POST"])
     def api_ptz(self, cam_id):

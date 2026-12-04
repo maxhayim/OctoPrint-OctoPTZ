@@ -28,7 +28,7 @@
 <p>Video and PTZ control are set up separately. A camera can send its video over RTSP while it is steered over VISCA, HTTP or MQTT, or the other way round.</p>
 
 > [!IMPORTANT]
-> **Hardware status:** OctoPTZ 0.1.0 has been tested against a simulated PTZ head, real FFmpeg/MediaMTX streams and a real OctoPrint server with its virtual printer. **No physical PTZ camera has been tested yet.** The protocol drivers follow the published specifications, but every camera model in the <a href="docs/compatibility.md">compatibility matrix</a> is marked *expected*, not *verified*. If you try one, please <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md">report it</a>.
+> **Hardware status:** OctoPTZ runs on a real Raspberry Pi 4 (OctoPi 1.1.0, OctoPrint 2.0.2) with a Logitech C920 webcam and a real printer: video, snapshots, MJPEG and the OctoPrint webcam integration work there (see <a href="#tested-on">Tested On</a>). **Motorised pan/tilt/zoom has not been tried on a physical PTZ camera yet.** The PTZ drivers follow the published protocols and pass their tests against a simulated head, but every PTZ model in the <a href="docs/compatibility.md">compatibility matrix</a> is still *expected*, not *verified*. If you try one, please <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md">report it</a>.
 
 <h2>Signal Flow Overview</h2>
 
@@ -131,16 +131,30 @@
 <pre>
 python -m venv .venv &amp;&amp; . .venv/bin/activate
 pip install -e ".[develop,tracking]"
-pytest -q                 # 75 tests; integration tests need ffmpeg + mediamtx on PATH
+pytest -q                 # 76 tests; integration tests need ffmpeg + mediamtx on PATH
 pytest -q -m "not integration"
 </pre>
 
 <p>The integration tests start real MediaMTX and FFmpeg, and one test runs a full OctoPrint server with the virtual printer. In that test a simulated PTZ head follows a live test-pattern stream while a G-code file prints to completion.</p>
 
+<h2 id="tested-on">Tested On</h2>
+
+<table>
+  <tr><th>Setup</th><th>What was checked</th><th>Result</th></tr>
+  <tr><td>Raspberry Pi 4 Model B (4 GB), OctoPi 1.1.0 (64-bit), OctoPrint 2.0.2, Python 3.11, FFmpeg 5.1.6, MediaMTX v1.21.4, real Marlin printer</td>
+      <td>Logitech C920 through OctoPi's webcam stream (MJPEG in), no PTZ driver</td>
+      <td>✅ Installs from the release URL and loads. H.264 encoding uses the Pi's hardware encoder (<code>h264_v4l2m2m</code>), about 0.85–0.9 Mbit/s at 640×480. MJPEG out runs at about 10 fps, snapshots return 640×480 JPEGs, and the camera is OctoPrint's webcam in the Control tab. Whole-system CPU stayed at 13–16%, memory at 14%, no throttling.</td></tr>
+  <tr><td>macOS (Apple silicon) and GitHub Actions (Ubuntu 24.04)</td>
+      <td>Full test suite: a real OctoPrint server, MediaMTX and FFmpeg with a simulated PTZ head</td>
+      <td>✅ All 76 tests pass</td></tr>
+</table>
+
+<p>Not tried on real hardware yet: a motorised PTZ camera, tracking with OpenCV on the Pi, WebRTC from another device (needs <em>LAN</em> access), and publishing to YouTube or Twitch.</p>
+
 <h2>Known Limitations</h2>
 
 <ul>
-  <li>No physical PTZ camera has been tested yet (see the hardware status note above).</li>
+  <li>Motorised PTZ has not been tried on a physical PTZ camera yet (see the hardware status note above).</li>
   <li>ONVIF and UVC don't say whether zoom is optical or digital, so OctoPTZ shows "zoom" without guessing.</li>
   <li>Wyze Cam Pan needs <a href="https://github.com/mrlt8/docker-wyze-bridge">Docker Wyze Bridge</a> running somewhere on your network (with your Wyze account). OctoPTZ itself has no Docker requirement.</li>
   <li>If OctoPrint is served over HTTPS, WebRTC needs <em>HTTPS for WebRTC/HLS</em> and a certificate. Otherwise the tab falls back to MJPEG.</li>

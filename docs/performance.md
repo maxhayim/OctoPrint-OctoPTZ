@@ -33,4 +33,24 @@ Hardware encoders, in order of preference: `h264_v4l2m2m` (Raspberry Pi 4 and ea
 
 ## Measurements
 
-The only numbers measured so far come from the development machine (Apple silicon, macOS). In the OctoPrint end-to-end test, one 640×360 15 fps test stream with Follow Printhead tracking at 4 fps added no visible delay to a virtual-printer job (the job finished normally). **No Raspberry Pi measurements have been made yet.** Please share results in an issue: model, profile, camera type, CPU % for OctoPrint, MediaMTX, FFmpeg and the vision worker.
+### Raspberry Pi 4
+
+Raspberry Pi 4 Model B Rev 1.5 (4 GB), OctoPi 1.1.0 64-bit, OctoPrint 2.0.2, Python 3.11.2, FFmpeg 5.1.6, MediaMTX v1.21.4, default profile, printer connected and idle. One Logitech C920 fed from OctoPi's own webcam stream (MJPEG), no PTZ, tracking off (OpenCV not installed).
+
+| Measure | Result |
+|---|---|
+| Encoder chosen | `h264_v4l2m2m` (hardware) |
+| H.264 bitrate at 640×480 | 0.85–0.88 Mbit/s |
+| MJPEG out through OctoPrint | 52 frames in 5 s ≈ 10.4 fps |
+| Snapshot | 640×480 JPEG, ~26 KB; the first took ~5.8 s because the frame tap starts on demand |
+| Whole-system CPU (OctoPrint, all its plugins, MediaMTX, FFmpeg) | 12.7–15.5% |
+| Memory | 13.8% |
+| Throttling | none (`0x0`) |
+
+Not measured yet: tracking on a Pi, a Pi 5 (software encoding), several cameras at once.
+
+### Development machine
+
+In the OctoPrint end-to-end test on Apple silicon (macOS), one 640×360 15 fps test stream with Follow Printhead tracking at 4 fps added no visible delay to a virtual-printer job (the job finished normally).
+
+Please share results in an issue: model, profile, camera type, CPU % for OctoPrint, MediaMTX, FFmpeg and the vision worker.

@@ -148,6 +148,7 @@ def test_full_plugin(server):
     status = wait_for(lambda: (lambda st: st if st["cameras"] else None)(
         s.get(plug + "/status").json()), 60)
     cam = status["cameras"][0]
+    assert status["local_only"] is True  # default bind is 127.0.0.1; the tab skips WebRTC from other hosts
     assert cam["id"] == "printer1" and cam["simulated"] is True
 
     # --- the UI renders: tab, settings and webcam templates, and the packed JS

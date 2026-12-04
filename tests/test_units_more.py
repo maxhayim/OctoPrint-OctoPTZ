@@ -381,3 +381,10 @@ def test_automation_runs_actions_in_order_and_survives_failures():
     auto.stop()
     assert calls == [("boom", "a"), ("boom", "b"), ("track", "b", "follow_print")]
     assert [h["ok"] for h in auto.history] == [False, False, True]
+
+
+def test_supervisor_drops_ffmpeg_pixel_format_noise():
+    from octoprint_octoptz.workers.supervisor import _NOISE
+
+    assert _NOISE.search("[swscaler @ 0x55c0] deprecated pixel format used, make sure you did set range correctly")
+    assert not _NOISE.search("Connection refused")

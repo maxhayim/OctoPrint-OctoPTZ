@@ -15,6 +15,7 @@ import ctypes
 import json
 import logging
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -25,6 +26,11 @@ from typing import Callable, Dict, List, Optional
 from ..security import redact
 
 PR_SET_PDEATHSIG = 1
+
+
+# Harmless FFmpeg warnings that repeat for every frame (MJPEG cameras' full-range YUV) and would
+# push real errors out of the log tail shown in Diagnostics.
+_NOISE = re.compile(r"deprecated pixel format used")
 
 
 def _child_setup(nice: int):
@@ -112,7 +118,7 @@ class ManagedProcess:
     def _pump_stderr(self, proc):
         for raw in iter(proc.stderr.readline, b""):
             line = redact(raw.decode("utf-8", "replace").rstrip(), self._secrets)
-            if line:
+            if line and not _NOISE.search(line):
                 self.log_tail.append(line)
                 self.logger.debug("[%s] %s", self.name, line)
 

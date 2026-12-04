@@ -25,7 +25,7 @@ Admins have all of them. Give viewers and operators only what they need under Se
 
 | Method | Path | Permission | Body / query | Result |
 |---|---|---|---|---|
-| GET | `status` | VIEW | | cameras (capabilities, position, tracking, stream health), printer telemetry, media engine |
+| GET | `status` | VIEW | | cameras (capabilities, position, tracking, stream health), printer telemetry, media engine, `local_only` (media services listen only on the OctoPrint host) |
 | POST | `cameras/<id>/ptz` | CONTROL | `{"op": "continuous"\|"stop"\|"absolute"\|"relative"\|"home"\|"overview", "pan", "tilt", "zoom", "speed"}` | `{"ok": true}` |
 | POST | `cameras/<id>/click` | CONTROL | `{"x": 0…1, "y": 0…1}` | centres the camera on that point |
 | GET | `cameras/<id>/position` | VIEW | | `{"pan", "tilt", "zoom"}` (needs position feedback) |

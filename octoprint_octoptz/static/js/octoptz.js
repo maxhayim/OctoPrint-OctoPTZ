@@ -196,6 +196,9 @@ $(function () {
                 img.src = self.mjpegUrl() + "?_=" + Date.now();
             };
             if (prefer === "mjpeg" || protocols.webrtc === false) return useMjpeg("");
+            // MediaMTX listens only on the OctoPrint host: a browser on another device can't reach WebRTC.
+            var browserLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+            if (self.status().local_only && !browserLocal) return useMjpeg("");
             var audio = c.audio || {};
             var path = audio.enabled && audio.codec !== "opus" ? c.id + "-opus" : c.id;
             var proto = protocols.https_media ? "https:" : "http:";
@@ -220,7 +223,7 @@ $(function () {
                         }, 6000);
                     },
                     function (err) {
-                        useMjpeg((err && err.message) || "WebRTC unavailable; showing MJPEG");
+                        useMjpeg("WebRTC unavailable (" + ((err && err.message) || "no answer") + "); showing MJPEG");
                     }
                 );
         };
