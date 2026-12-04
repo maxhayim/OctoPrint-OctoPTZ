@@ -30,6 +30,20 @@
 > [!IMPORTANT]
 > **Hardware status:** OctoPTZ runs on a real Raspberry Pi 4 (OctoPi 1.1.0, OctoPrint 2.0.2) with a Logitech C920 webcam and a real printer: video, snapshots, MJPEG and the OctoPrint webcam integration work there (see <a href="#tested-on">Tested On</a>). **Motorised pan/tilt/zoom has not been tried on a physical PTZ camera yet.** The PTZ drivers follow the published protocols and pass their tests against a simulated head, but every PTZ model in the <a href="docs/compatibility.md">compatibility matrix</a> is still *expected*, not *verified*. If you try one, please <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md">report it</a>.
 
+<h2>Screenshots</h2>
+
+<p>Taken on a Raspberry Pi 4 running OctoPi 1.1.0 and OctoPrint 2.0.2.</p>
+
+<p align="center">
+  <img src="assets/screenshots/diagnostics-pi4.png" alt="OctoPTZ diagnostics on a Raspberry Pi 4: OctoPrint 2.0.2, FFmpeg 5.1.6, MediaMTX v1.21.4, hardware encoder h264_v4l2m2m" width="700"/>
+</p>
+<p align="center"><em>Diagnostics on the Pi: hardware H.264 encoder found, and the one-line command to install OpenCV for tracking</em></p>
+
+<p align="center">
+  <img src="assets/screenshots/settings-general.png" alt="OctoPTZ settings, General section, with all 16 setting sections listed" width="700"/>
+</p>
+<p align="center"><em>Settings: all 16 sections live inside OctoPrint's own settings dialog</em></p>
+
 <h2>Signal Flow Overview</h2>
 
 <pre>
