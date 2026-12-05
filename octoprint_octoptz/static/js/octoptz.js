@@ -141,6 +141,12 @@ $(function () {
                     if (pick && pick !== self.selectedId()) self.selectedId(pick);
                 }
                 self.drawOverlay();
+                // The tab can open before the first status arrives (page loaded on the OctoPTZ tab):
+                // start the player once a camera is known.
+                if (self.tabActive && !document.hidden && self.camera() && self.playerCam !== self.camera().id) {
+                    self.startPlayer();
+                    self.loadOutputs();
+                }
             });
         };
 
@@ -188,6 +194,7 @@ $(function () {
             var img = document.getElementById("octoptz_mjpeg");
             if (!c || !video) return;
             self.stopPlayer();
+            self.playerCam = c.id;
             var prefer = (self.settings.settings.plugins.octoptz.ui.player() || "auto");
             var protocols = self.status().protocols || {};
             var useMjpeg = function (reason) {
@@ -231,6 +238,7 @@ $(function () {
         self.stopPlayer = function () {
             if (self.whep) self.whep.stop();
             self.whep = null;
+            self.playerCam = null;
             var img = document.getElementById("octoptz_mjpeg");
             if (img) img.src = "";
         };

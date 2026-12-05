@@ -8,7 +8,7 @@ This module stays import-light on purpose: worker subprocesses import
 implementation is loaded in ``__plugin_load__``.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __plugin_name__ = "OctoPTZ"
 __plugin_version__ = __version__

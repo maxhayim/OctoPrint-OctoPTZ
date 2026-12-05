@@ -2,6 +2,12 @@
 
 All notable changes to OctoPTZ are recorded here. This project follows [Semantic Versioning](https://semver.org/) and the [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [0.1.2] — 2026-12-04
+
+### Fixed
+
+- The OctoPTZ tab no longer stays on "connecting" with a black picture and no stream outputs when the page is opened directly on the OctoPTZ tab (for example after a reload or an update). The player now starts as soon as the camera list arrives. Found on the Raspberry Pi 4 while updating to 0.1.1.
+
 ## [0.1.1] — 2026-12-04
 
 First run on real hardware: a Raspberry Pi 4 with OctoPi and a Logitech C920.

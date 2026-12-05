@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-OctoPTZ"
-version = "0.1.1"
+version = "0.1.2"
 description = "Follow. Control. Stream. Physical PTZ camera control, automatic 3D print tracking and multi-protocol streaming for OctoPrint."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Max Hayim" }]
