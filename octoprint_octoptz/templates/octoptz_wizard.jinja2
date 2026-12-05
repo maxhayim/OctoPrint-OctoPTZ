@@ -1,7 +1,12 @@
 <h3>OctoPTZ setup</h3>
 <p><strong>Follow. Control. Stream.</strong> OctoPTZ moves your motorised camera to follow the print and serves its video to OctoPrint, OBS and other apps.</p>
 <ol>
-    <li><strong>Media engine.</strong> OctoPTZ uses FFmpeg (install with <code>sudo apt install ffmpeg</code> if missing; OctoPi already has it) and MediaMTX.
+    <li><strong>Media engine.</strong> OctoPTZ needs two programs. Nothing is installed until you choose to.
+        <ul>
+            <li><strong>FFmpeg</strong> is already on OctoPi. On other systems install it yourself from a shell: <code>sudo apt install ffmpeg</code>. OctoPTZ never runs <code>sudo</code> or installs system packages.</li>
+            <li><strong>MediaMTX</strong> (open-source media server, MIT licence). <em>Install MediaMTX</em> downloads the official {{ plugin_octoptz_mediamtx_version }} release for this computer from <code>https://github.com/bluenviron/mediamtx</code>, checks its SHA-256 against the release's checksum file and places the single program in OctoPrint's data folder (<code>{{ plugin_octoptz_mediamtx_dir }}</code>). It needs no administrator rights and changes nothing else on the system.
+                Or install it yourself from that page and enter its path under Settings → OctoPTZ → Streaming Inputs.</li>
+        </ul>
         <button class="btn btn-small" data-bind="click: installMediaMTX">Install MediaMTX</button>
         <button class="btn btn-small" data-bind="click: loadDiagnostics">Check</button>
         <!-- ko with: diagnostics -->

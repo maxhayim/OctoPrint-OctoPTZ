@@ -42,8 +42,17 @@ def install_mediamtx(dest_dir: str, version: str = MEDIAMTX_VERSION,
                      session: Optional[requests.Session] = None) -> str:
     """Download the official release, verify its SHA-256 against the
     release's checksums file and extract the binary into ``dest_dir``.
-    Runs only when an administrator asks for it; never needs root."""
-    s = session or requests.Session()
+    Runs only when an administrator asks for it; never needs root. Network problems
+    (offline, GitHub unreachable) become a RuntimeError with a readable message."""
+    try:
+        return _download_mediamtx(dest_dir, version, session or requests.Session())
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Could not download MediaMTX {version} from github.com ({type(exc).__name__}). "
+                           "Check this computer's internet connection, or install MediaMTX yourself "
+                           "and set its path under Settings → OctoPTZ → Streaming Inputs.") from exc
+
+
+def _download_mediamtx(dest_dir: str, version: str, s: requests.Session) -> str:
     asset = platform_asset(version)
     sums = s.get(f"{RELEASE_BASE}/{version}/checksums.sha256", timeout=30)
     sums.raise_for_status()

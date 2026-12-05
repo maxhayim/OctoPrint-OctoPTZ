@@ -388,3 +388,18 @@ def test_supervisor_drops_ffmpeg_pixel_format_noise():
 
     assert _NOISE.search("[swscaler @ 0x55c0] deprecated pixel format used, make sure you did set range correctly")
     assert not _NOISE.search("Connection refused")
+
+
+def test_mediamtx_install_offline_fails_gracefully(tmp_path):
+    import pytest
+    import requests
+
+    from octoprint_octoptz.streaming import mediamtx
+
+    class Offline:
+        def get(self, *a, **k):
+            raise requests.ConnectionError("network unreachable")
+
+    with pytest.raises(RuntimeError, match="Could not download MediaMTX"):
+        mediamtx.install_mediamtx(str(tmp_path), session=Offline())
+    assert not any(tmp_path.iterdir())

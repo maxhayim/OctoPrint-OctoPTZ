@@ -298,8 +298,11 @@ class OctoPTZPlugin(
         return True
 
     def get_template_vars(self):
+        from .streaming.mediamtx import MEDIAMTX_VERSION
+
         return {"version": __version__, "modes": MODES, "actions": ACTIONS, "events": EVENTS,
-                "wizard_steps": WIZARD_STEPS}
+                "wizard_steps": WIZARD_STEPS, "mediamtx_version": MEDIAMTX_VERSION,
+                "mediamtx_dir": os.path.join(self.get_plugin_data_folder(), "bin")}
 
     # Wizard: shown until the media engine and at least one camera exist.
     def is_wizard_required(self):

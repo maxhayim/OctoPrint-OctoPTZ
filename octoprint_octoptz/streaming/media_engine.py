@@ -86,7 +86,7 @@ class MediaEngine:
                                  "sudo apt install ffmpeg")
         if not self.mediamtx:
             self.problems.append("MediaMTX not installed. Use Settings → OctoPTZ → Streaming "
-                                 "→ Install MediaMTX, or set its path.")
+                                 "Inputs → Install MediaMTX, or set its path.")
         try:
             self.encoder = choose_encoder(self.encoders, self.streaming.get("encoder", "auto")) \
                 if self.ffmpeg else None
