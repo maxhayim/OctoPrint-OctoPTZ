@@ -7,6 +7,7 @@ All notable changes to OctoPTZ are recorded here. This project follows [Semantic
 ### Fixed
 
 - The OctoPTZ tab no longer stays on "connecting" with a black picture and no stream outputs when the page is opened directly on the OctoPTZ tab (for example after a reload or an update). The player now starts as soon as the camera list arrives. Found on the Raspberry Pi 4 while updating to 0.1.1.
+- Stream output URLs in the OctoPTZ tab use most of the column width instead of wrapping a few characters per line.
 
 ## [0.1.1] — 2026-12-04
 

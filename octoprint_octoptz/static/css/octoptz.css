@@ -30,6 +30,10 @@
 .octoptz-small { font-size: 12px; }
 .octoptz-nowrap { white-space: nowrap; }
 .octoptz-outputs code { word-break: break-all; white-space: normal; font-size: 11px; }
+/* Fixed columns so long URLs get most of the width instead of wrapping a few characters per line. */
+.octoptz-outputs { table-layout: fixed; width: 100%; }
+.octoptz-outputs td:first-child { width: 26%; white-space: normal; }
+.octoptz-outputs td:last-child { width: 34px; }
 .octoptz-presets li { padding: 2px 0; }
 .octoptz-sections { flex-wrap: wrap; }
 .octoptz-sections > li > a { padding: 4px 8px; margin-bottom: 2px; }

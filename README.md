@@ -35,6 +35,11 @@
 <p>Taken on a Raspberry Pi 4 running OctoPi 1.1.0 and OctoPrint 2.0.2.</p>
 
 <p align="center">
+  <img src="assets/screenshots/tab-pi4.png" alt="The OctoPTZ tab on a Raspberry Pi 4 with a Logitech C920: live MJPEG view, stream outputs and status" width="600"/>
+</p>
+<p align="center"><em>The OctoPTZ tab with a Logitech C920 (a plain webcam, so no PTZ controls): live view, stream outputs and status. The Pi's address is blurred.</em></p>
+
+<p align="center">
   <img src="assets/screenshots/diagnostics-pi4.png" alt="OctoPTZ diagnostics on a Raspberry Pi 4: OctoPrint 2.0.2, FFmpeg 5.1.6, MediaMTX v1.21.4, hardware encoder h264_v4l2m2m" width="700"/>
 </p>
 <p align="center"><em>Diagnostics on the Pi: hardware H.264 encoder found, and the one-line command to install OpenCV for tracking</em></p>
