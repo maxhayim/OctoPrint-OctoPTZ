@@ -282,6 +282,12 @@ def test_full_plugin(server):
         diag = s.get(plug + "/diagnostics").json()
         assert diag["dependencies"]["mediamtx"]["path"]
         assert any(w["name"] == "mediamtx" and w["state"] == "running" for w in diag["workers"])
+
+        # --- no OctoPrint deprecation warnings or errors caused by OctoPTZ
+        with open(os.path.join(str(server["base"]), "logs", "octoprint.log"), encoding="utf-8") as f:
+            problems = [line for line in f if "octoptz" in line.lower()
+                        and ("deprecat" in line.lower() or " - ERROR - " in line or "Traceback" in line)]
+        assert not problems, problems
     finally:
         if pub.poll() is None:
             os.killpg(pub.pid, signal.SIGTERM)

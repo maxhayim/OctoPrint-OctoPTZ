@@ -21,6 +21,9 @@ ARCH_CARTESIAN = "cartesian"     # gantry moves XY over a fixed bed
 ARCH_COREXY = "corexy"
 ARCH_BEDSLINGER = "bedslinger"   # bed moves in Y
 ARCH_DELTA = "delta"
+# CoreXY and delta printers move the head in X/Y like a gantry, so they share the
+# Cartesian model; only bed-slingers (bed moves in Y) need a different one.
+ARCHITECTURES = (ARCH_CARTESIAN, ARCH_COREXY, ARCH_BEDSLINGER, ARCH_DELTA)
 
 
 def _solve(a: List[List[float]], b: List[float]) -> List[float]:
@@ -52,6 +55,8 @@ def least_squares(rows: Sequence[Sequence[float]], ys: Sequence[float],
 
 class PrinterCameraModel:
     def __init__(self, architecture: str = ARCH_CARTESIAN):
+        if architecture not in ARCHITECTURES:
+            raise ValueError(f"Unknown printer type {architecture!r}")
         self.architecture = architecture
         self.pan_coef: Optional[List[float]] = None
         self.tilt_coef: Optional[List[float]] = None

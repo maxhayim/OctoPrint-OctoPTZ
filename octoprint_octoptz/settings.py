@@ -44,7 +44,6 @@ DEFAULTS = {
         "performance_profile": "balanced",
         "custom_profile": {},
         "max_http_viewers": 4,
-        "max_bandwidth_kbps": 0,
         "recording": {"path": "", "segment": "30m", "retention": "7d",
                       "max_storage_gb": 20},
         "log_level": "warn",

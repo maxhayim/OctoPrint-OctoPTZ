@@ -93,7 +93,7 @@ def test_push_camera_end_to_end(tmp_path, auth_server):
     engine.start()
     publisher = None
     try:
-        assert wait_for(engine.api.ping, 15), "MediaMTX API did not come up: %s" % \
+        assert wait_for(lambda: engine.api.paths() is not None, 15), "MediaMTX API did not come up: %s" % \
             sup.get("mediamtx").status()
         # A wrong publish password is refused.
         bad = subprocess.run(
@@ -131,13 +131,14 @@ def test_push_camera_end_to_end(tmp_path, auth_server):
         assert "h264" in vo.stdout and "aac" not in vo.stdout
 
         # MPEG-TS over HTTP output
-        gen = engine.ts_stream("printer1")
-        data = b""
-        for chunk in gen:
-            data += chunk
-            if len(data) > 188 * 200:
-                break
-        gen.close()
+        assert engine.acquire_ts_viewer("printer1")
+        ts = subprocess.Popen(engine.ts_argv("printer1"), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            data = ts.stdout.read(188 * 200)
+        finally:
+            ts.kill()
+            ts.wait(5)
+            engine.release_ts_viewer("printer1")
         assert data[0] == 0x47  # MPEG-TS sync byte
 
         stats = engine.stats()["printer1"]
@@ -148,6 +149,7 @@ def test_push_camera_end_to_end(tmp_path, auth_server):
             publisher.terminate()
             publisher.wait(5)
         engine.stop()
+        sup.stop_all()  # never leave MediaMTX running (it would hold ports for the next run)
     # Everything was cleaned up.
     assert json.load(open(tmp_path / "pids.json")) == []
     assert not os.path.exists(tmp_path / "mediamtx.yml.tmp")

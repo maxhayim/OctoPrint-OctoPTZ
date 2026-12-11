@@ -14,6 +14,7 @@ from flask_babel import gettext
 from octoprint.access import ADMIN_GROUP, USER_GROUP
 from octoprint.access.permissions import Permissions
 from octoprint.events import Events
+from octoprint.util import RepeatedTimer
 
 from . import __version__
 from .automation import ACTIONS, EVENTS, Automation
@@ -77,6 +78,7 @@ class OctoPTZPlugin(
         self.telemetry = PrinterTelemetry()
         self.access = None
         self.recordings = None
+        self._storage_timer = None
         self._port = 5000
         self._timelapse_capture = False
         self._hook_printing = False
@@ -126,6 +128,8 @@ class OctoPTZPlugin(
                          name="octoptz-media-start").start()
         threading.Thread(target=self._position_poller, daemon=True,
                          name="octoptz-position").start()
+        self._storage_timer = RepeatedTimer(600, self._enforce_storage_limit, run_first=True, daemon=True)
+        self._storage_timer.start()
         self._started.set()
         self._logger.info("OctoPTZ %s started with %d camera(s)", __version__, len(cams))
 
@@ -137,6 +141,8 @@ class OctoPTZPlugin(
             self._logger.exception("Media engine failed to start")
 
     def on_shutdown(self):
+        if self._storage_timer:
+            self._storage_timer.cancel()
         for comp in (self.tracking, self.cameras):
             try:
                 if comp:
@@ -152,6 +158,24 @@ class OctoPTZPlugin(
 
     def _auth_url(self):
         return f"http://127.0.0.1:{self._port}/plugin/octoptz/media_auth"
+
+    def _enforce_storage_limit(self):
+        """Settings → Recording → Storage limit: delete the oldest recordings above it.
+        (Time-based retention is done by MediaMTX's recordDeleteAfter.)"""
+        rec = self._settings.get(["streaming", "recording"]) or {}
+        try:
+            limit_gb = float(rec.get("max_storage_gb") or 0)
+        except (TypeError, ValueError):
+            return
+        if not self.recordings or limit_gb <= 0:
+            return
+        try:
+            removed = self.recordings.enforce_limit(int(limit_gb * 1024 ** 3))
+        except OSError as exc:
+            self._logger.warning("Could not enforce the recording storage limit: %s", exc)
+            return
+        if removed:
+            self._logger.info("Recordings above %s GB: removed the %d oldest file(s)", limit_gb, removed)
 
     def _position_poller(self):
         """Keeps last known positions fresh for status and soft limits."""
@@ -1071,7 +1095,7 @@ class OctoPTZPlugin(
         ports = self._settings.get(["streaming", "ports"]) or {}
         https = (self._settings.get(["streaming", "protocols"]) or {}).get("https_media")
         return flask.render_template(
-            "octoptz_player.jinja2", cam_id=cam_id, path=path, token=token,
+            "plugin_octoptz/octoptz_player.jinja2", cam_id=cam_id, path=path, token=token,
             webrtc_port=ports.get("webrtc", 8889), https=bool(https),
             muted=flask.request.args.get("muted", "0") == "1",
             mjpeg=f"{flask.request.script_root}/plugin/octoptz/stream/{cam_id}/mjpeg?token={token}")

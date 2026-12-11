@@ -102,15 +102,9 @@ class TsHandler(_Base):
         if not engine.ffmpeg:
             raise tornado.web.HTTPError(503)
         video_only = self.get_query_argument("audio", "1") == "0"
-        limit = int(engine.streaming.get("max_http_viewers", 4))
-        if engine._ts_viewers.get(cam_id, 0) >= limit:
+        if not engine.acquire_ts_viewer(cam_id):
             raise tornado.web.HTTPError(429)
-        engine._ts_viewers[cam_id] = engine._ts_viewers.get(cam_id, 0) + 1
-        path = f"{cam_id}-video" if video_only else cam_id
-        argv = [engine.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
-                "-rtsp_transport", "tcp", "-i", engine.internal_url(path), "-map", "0:v",
-                "-map", "0:a?", "-c", "copy", "-f", "mpegts", "pipe:1"]
-        proc = tornado.process.Subprocess(argv, stdout=tornado.process.Subprocess.STREAM,
+        proc = tornado.process.Subprocess(engine.ts_argv(cam_id, video_only), stdout=tornado.process.Subprocess.STREAM,
                                           stderr=open(os.devnull, "wb"),
                                           stdin=open(os.devnull, "rb"))
         self.set_header("Content-Type", "video/mp2t")
@@ -127,7 +121,7 @@ class TsHandler(_Base):
                 proc.proc.wait(2)
             except Exception:  # noqa: BLE001
                 pass
-            engine._ts_viewers[cam_id] = max(0, engine._ts_viewers.get(cam_id, 1) - 1)
+            engine.release_ts_viewer(cam_id)
 
 
 class HlsHandler(_Base):

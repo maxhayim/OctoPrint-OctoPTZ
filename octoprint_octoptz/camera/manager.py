@@ -107,7 +107,6 @@ class Camera:
         self._deadman_at = 0.0
         self._moving_continuous = False
         self.last_motion_at = 0.0  # when the head last started moving (for vision)
-        self.last_command_at = 0.0
 
     @property
     def moving(self) -> bool:
@@ -137,7 +136,7 @@ class Camera:
             self.manual_hold = True
         elif policy == RESUME_DELAY:
             self.manual_until = self._clock() + float(cfg.get("override_seconds", 15))
-        else:
+        else:  # RESUME_IMMEDIATE
             self.manual_until = self._clock() + 0.5
         self._notify("override", {"camera": self.id, "active": True,
                                   "policy": policy})
@@ -216,7 +215,6 @@ class Camera:
                 if cmd.op in MOTION_OPS:
                     self.last_motion_at = self._clock()
                 cmd.result = self._execute(cmd)
-                self.last_command_at = self._clock()
                 self.last_error = None
             except CapabilityError as exc:
                 cmd.error = exc

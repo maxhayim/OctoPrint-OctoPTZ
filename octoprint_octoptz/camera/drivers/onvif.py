@@ -153,8 +153,6 @@ class OnvifDriver(PTZDriver):
         self._ptz_url: Optional[str] = None
         self._media_url: Optional[str] = None
         self._profile: Optional[str] = None
-        self._pt_space = None
-        self._zoom_space = None
 
     # -- transport
     @property

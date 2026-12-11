@@ -403,3 +403,44 @@ def test_mediamtx_install_offline_fails_gracefully(tmp_path):
     with pytest.raises(RuntimeError, match="Could not download MediaMTX"):
         mediamtx.install_mediamtx(str(tmp_path), session=Offline())
     assert not any(tmp_path.iterdir())
+
+
+def test_printer_model_rejects_unknown_architecture():
+    import pytest
+
+    from octoprint_octoptz.tracking.calibration import ARCHITECTURES, PrinterCameraModel
+
+    for arch in ARCHITECTURES:
+        assert PrinterCameraModel(arch).architecture == arch
+    with pytest.raises(ValueError):
+        PrinterCameraModel("scara")
+
+
+def test_storage_limit_removes_oldest_recordings(tmp_path):
+    import logging
+    import os
+    import time
+
+    from octoprint_octoptz.plugin import OctoPTZPlugin
+    from octoprint_octoptz.recording.store import RecordingStore
+
+    store = RecordingStore(str(tmp_path))
+    cam = tmp_path / "printer1"
+    cam.mkdir()
+    for i in range(3):
+        f = cam / f"2026-12-0{i + 1}.mp4"
+        f.write_bytes(b"x" * 1024 * 1024)
+        os.utime(f, (time.time() - 1000 + i, time.time() - 1000 + i))
+
+    class FakeSettings:
+        def get(self, path):
+            assert path == ["streaming", "recording"]
+            return {"max_storage_gb": 2.5 / 1024}  # 2.5 MB
+
+    plugin = OctoPTZPlugin()
+    plugin.recordings = store
+    plugin._settings = FakeSettings()
+    plugin._logger = logging.getLogger("test")
+    plugin._enforce_storage_limit()
+    left = sorted(p.name for p in cam.iterdir())
+    assert left == ["2026-12-02.mp4", "2026-12-03.mp4"]

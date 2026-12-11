@@ -16,7 +16,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Dict, Iterator, List, Optional
+from typing import Dict, List, Optional
 
 from ..security import collect_secrets, redact
 from ..workers.supervisor import ManagedProcess, Supervisor
@@ -224,34 +224,26 @@ class MediaEngine:
     def snapshot(self, cam_id: str, timeout: float = 5.0) -> Optional[bytes]:
         return self.tap(cam_id).latest(max_age=2.0, wait=timeout)
 
-    def ts_stream(self, cam_id: str, video_only: bool = False) -> Iterator[bytes]:
-        """MPEG-TS over HTTP for one viewer (remux, no transcode)."""
+    # -- MPEG-TS over HTTP (served by api.stream_handlers.TsHandler) ---------------------------
+    def ts_argv(self, cam_id: str, video_only: bool = False) -> List[str]:
+        """FFmpeg command that remuxes (no transcode) one camera to MPEG-TS on stdout."""
+        path = f"{cam_id}-video" if video_only else cam_id
+        return [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
+                "-rtsp_transport", "tcp", "-i", self.internal_url(path), "-map", "0:v",
+                "-map", "0:a?", "-c", "copy", "-f", "mpegts", "pipe:1"]
+
+    def acquire_ts_viewer(self, cam_id: str) -> bool:
+        """Count one MPEG-TS viewer; False when the per-camera limit is reached."""
         limit = int(self.streaming.get("max_http_viewers", 4))
         with self._lock:
             if self._ts_viewers.get(cam_id, 0) >= limit:
-                raise RuntimeError("Too many HTTP video viewers")
+                return False
             self._ts_viewers[cam_id] = self._ts_viewers.get(cam_id, 0) + 1
-        path = f"{cam_id}-video" if video_only else cam_id
-        argv = [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
-                "-rtsp_transport", "tcp", "-i", self.internal_url(path), "-map", "0:v",
-                "-map", "0:a?", "-c", "copy", "-f", "mpegts", "pipe:1"]
-        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, start_new_session=True)
+            return True
 
-        def gen():
-            try:
-                while True:
-                    chunk = proc.stdout.read(188 * 64)
-                    if not chunk:
-                        break
-                    yield chunk
-            finally:
-                proc.kill()
-                proc.wait()
-                with self._lock:
-                    self._ts_viewers[cam_id] = max(0, self._ts_viewers.get(cam_id, 1) - 1)
-
-        return gen()
+    def release_ts_viewer(self, cam_id: str):
+        with self._lock:
+            self._ts_viewers[cam_id] = max(0, self._ts_viewers.get(cam_id, 1) - 1)
 
     def hls_dir(self, cam_id: str) -> str:
         """Classic MPEG-TS HLS for legacy players, generated on demand."""
@@ -277,10 +269,7 @@ class MediaEngine:
         root = rec.get("path") or os.path.join(self.data_dir, "recordings")
         changes = {"record": bool(enabled)}
         if enabled:
-            changes.update({"recordPath": os.path.join(root, "%path", "%Y-%m-%d_%H-%M-%S-%f"),
-                            "recordFormat": "fmp4",
-                            "recordSegmentDuration": rec.get("segment", "30m"),
-                            "recordDeleteAfter": rec.get("retention", "7d")})
+            changes.update(mtx.record_options(rec, root))
         self.api.patch_path(cam_id, changes)
 
     # -- status ------------------------------------------------------------------------------

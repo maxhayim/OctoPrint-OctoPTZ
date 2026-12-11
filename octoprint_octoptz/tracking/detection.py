@@ -242,7 +242,7 @@ class LayerDetector(Detector):
             return None
         cy = float(np.median(self._ys))
         if pr and pr["confidence"] > 0.3:
-            px, py, pw, ph = pr["box"]
+            px, _, pw, _ = pr["box"]
             cx, width = px + pw / 2, pw
         else:
             cx, width = float(np.median(self._xs)), 0.2

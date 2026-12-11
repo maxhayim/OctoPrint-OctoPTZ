@@ -83,6 +83,14 @@ def _download_mediamtx(dest_dir: str, version: str, s: requests.Session) -> str:
     return target
 
 
+def record_options(rec: Dict, root: str) -> Dict:
+    """MediaMTX path options for fMP4 recording with time-based retention."""
+    return {"recordPath": os.path.join(root, "%path", "%Y-%m-%d_%H-%M-%S-%f"),
+            "recordFormat": "fmp4",
+            "recordSegmentDuration": rec.get("segment", "30m"),
+            "recordDeleteAfter": rec.get("retention", "7d")}
+
+
 def _as_list(value) -> List[str]:
     """Accept a list or a comma/space separated string from the settings form."""
     if not value:
@@ -188,31 +196,32 @@ def build_config(streaming: Dict, cameras: List[Dict], auth_url: str, ffmpeg: Op
             path["alwaysAvailableRecorded"] = False
         if outputs.get("record"):
             path["record"] = True
-            path["recordPath"] = os.path.join(record_root, "%path", "%Y-%m-%d_%H-%M-%S-%f")
-            path["recordFormat"] = "fmp4"
-            path["recordSegmentDuration"] = rec.get("segment", "30m")
-            path["recordDeleteAfter"] = rec.get("retention", "7d")
+            path.update(record_options(rec, record_root))
         forwards = [f for f in outputs.get("forward") or [] if f.get("enabled") and f.get("url")]
         if forwards:
             path["forward"] = [{"dest": _forward_dest(f)} for f in forwards if f.get("audio", True)]
         cfg["paths"][cid] = path
 
         if ff:
+            # MediaMTX runs these command strings through /bin/sh, so every
+            # value is quoted (ids and secrets are also restricted to safe characters).
+            src = shlex.quote(f"{internal_rtsp}/{cid}")
+            dst = shlex.quote(f"{internal_rtsp}/") + '"$MTX_PATH"'
             # On-demand variants: remux only (no video transcode), started
             # by MediaMTX when the first reader arrives, stopped after.
             cfg["paths"][f"{cid}-video"] = {
                 "source": "publisher",
                 "runOnDemand": (f"{ff} -hide_banner -loglevel error -rtsp_transport tcp "
-                                f"-i {internal_rtsp}/{cid} -map 0:v -c:v copy -an "
-                                f"-f rtsp -rtsp_transport tcp {internal_rtsp}/$MTX_PATH"),
+                                f"-i {src} -map 0:v -c:v copy -an "
+                                f"-f rtsp -rtsp_transport tcp {dst}"),
                 "runOnDemandRestart": True,
             }
             cfg["paths"][f"{cid}-opus"] = {
                 "source": "publisher",
                 "runOnDemand": (f"{ff} -hide_banner -loglevel error -rtsp_transport tcp "
-                                f"-i {internal_rtsp}/{cid} -map 0:v -map 0:a? -c:v copy "
+                                f"-i {src} -map 0:v -map 0:a? -c:v copy "
                                 f"-c:a libopus -b:a 96k -ar 48000 "
-                                f"-f rtsp -rtsp_transport tcp {internal_rtsp}/$MTX_PATH"),
+                                f"-f rtsp -rtsp_transport tcp {dst}"),
                 "runOnDemandRestart": True,
             }
             video_only_forwards = [f for f in forwards if not f.get("audio", True)]
@@ -260,21 +269,8 @@ class MediaMTXApi:
         items = self._get("/paths/list?itemsPerPage=1000").get("items", [])
         return {p["name"]: p for p in items}
 
-    def version_info(self) -> Dict:
-        try:
-            return self._get("/info")
-        except requests.RequestException:
-            return {}
-
     def patch_path(self, name: str, changes: Dict):
         r = self._session.patch(f"{self.base}/config/paths/patch/{name}", json=changes,
                                 auth=self.auth, timeout=self.timeout)
         if r.status_code >= 400:
             raise RuntimeError(redact(f"MediaMTX rejected path change: {r.text[:200]}"))
-
-    def ping(self) -> bool:
-        try:
-            self._get("/paths/list?itemsPerPage=1")
-            return True
-        except (requests.RequestException, ValueError):
-            return False

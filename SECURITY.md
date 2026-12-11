@@ -54,7 +54,7 @@ Security fixes go into the latest release. Older versions may not receive patche
 
 - Camera URLs are checked against an allow-list of schemes per input type. Link-local and cloud-metadata addresses, multicast, control characters and option-like values are refused.
 - HTTP PTZ templates may only address paths on the configured camera host. Redirects are not followed, and only a fixed set of template fields is allowed.
-- Device paths, preset tokens, camera ids and audio device names are validated. External programs are always run with argument lists, never through a shell.
+- Device paths, preset tokens, camera ids and audio device names are validated. OctoPTZ starts its own processes with argument lists, never through a shell. The on-demand video variants are an exception: MediaMTX runs their FFmpeg command string through `/bin/sh`, so OctoPTZ quotes every value in it, and the only values are the FFmpeg path, a camera id (lowercase letters, digits, `-` and `_`) and a generated password (URL-safe characters).
 - Recording downloads are confined to the recordings folder (path traversal is refused).
 
 ### Processes

@@ -114,10 +114,6 @@ class FrameTap:
                 return
         self.unpin()
 
-    @property
-    def viewers(self) -> int:
-        return len(self._subscribers)
-
     def ensure_running(self):
         with self._lock:
             self._last_use = time.monotonic()
@@ -165,21 +161,6 @@ class FrameTap:
                 if remaining <= 0:
                     return None
                 self._cond.wait(remaining)
-
-    def frames(self, stop_event: threading.Event, timeout: float = 10.0):
-        """Generator of new frames for one MJPEG viewer."""
-        seen = -1
-        while not stop_event.is_set():
-            self.ensure_running()
-            with self._cond:
-                if self._seq == seen:
-                    if not self._cond.wait(timeout):
-                        return
-                if self._frame is None or self._seq == seen:
-                    continue
-                seen = self._seq
-                frame = self._frame
-            yield frame
 
     def stats(self):
         now = time.monotonic()

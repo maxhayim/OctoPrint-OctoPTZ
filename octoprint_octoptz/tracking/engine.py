@@ -70,7 +70,6 @@ class CameraTracker:
         self._results = []
         self._thread: Optional[threading.Thread] = None
         self._stop = threading.Event()
-        self._lost_since = None
         self._pinned = False
         self._recovery_done = False
         self._worker_configured = False
@@ -92,7 +91,7 @@ class CameraTracker:
         self.exclusions = cfg.get("exclusions") or []
         self.fps_target = float(cfg.get("fps", 4))
         self.max_latency = float(cfg.get("max_latency_ms", 1500)) / 1000.0
-        self.loss_behavior = cfg.get("target_loss", "hold")  # hold | overview | reacquire
+        self.loss_behavior = cfg.get("target_loss", "hold")  # hold | overview | telemetry
         self.reduce = int(cfg.get("reduce", 2))
         self.model = PrinterCameraModel.from_dict(
             (self.camera.config.get("calibration") or {}).get("printer_model"))
@@ -278,7 +277,6 @@ class CameraTracker:
 
     def _handle_loss(self):
         if self.state != "lost":
-            self._lost_since = None
             self._recovery_done = False
             return
         if self._recovery_done:

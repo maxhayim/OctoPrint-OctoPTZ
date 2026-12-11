@@ -30,14 +30,12 @@ class PrinterTelemetry:
             self.e_absolute = True
             self.pos = {"X": 0.0, "Y": 0.0, "Z": 0.0, "E": 0.0}
             self.offset = {"X": 0.0, "Y": 0.0, "Z": 0.0, "E": 0.0}
-            self.homed = False
             self.extrude_min = None  # [x, y, z]
             self.extrude_max = None
             self.layer_z = None
             self.layer_count = 0
             self.reported = None
             self.reported_at = 0.0
-            self.sent_at = 0.0
             self.printing = False
 
     def on_gcode_sent(self, cmd: str):
@@ -64,7 +62,6 @@ class PrinterTelemetry:
             self._set_position(parts[1:])
         elif code == "G28":
             with self._lock:
-                self.homed = True
                 axes = [p[0].upper() for p in parts[1:] if p and p[0].upper() in "XYZ"] or ["X", "Y", "Z"]
                 for a in axes:
                     self.pos[a] = 0.0
@@ -107,7 +104,6 @@ class PrinterTelemetry:
                 else:
                     extruding = vals["E"] > 1e-6
                     self.pos["E"] += vals["E"]
-            self.sent_at = time.monotonic()
             moved_xy = prev["X"] != self.pos["X"] or prev["Y"] != self.pos["Y"]
             if extruding and moved_xy:
                 p = [self.pos["X"] + self.offset["X"], self.pos["Y"] + self.offset["Y"],

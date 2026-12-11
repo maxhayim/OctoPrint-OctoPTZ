@@ -563,6 +563,7 @@ $(function () {
             }, 3000);
         };
         self.onAfterBinding = function () {
+            self.muted(self.settings.settings.plugins.octoptz.audio.playback_muted_default() !== false);
             self.bindPad("#tab_plugin_octoptz");
             self.bindOverlay();
             self.showOverlay(self.settings.settings.plugins.octoptz.ui.show_overlay());

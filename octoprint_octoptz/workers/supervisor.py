@@ -58,7 +58,7 @@ class ManagedProcess:
     def __init__(self, name: str, argv: List[str], logger: logging.Logger,
                  env: Optional[Dict[str, str]] = None, restart: bool = True,
                  nice: int = 10, stdout_handler: Optional[Callable[[bytes], None]] = None,
-                 stdout_binary: bool = False, on_exit: Optional[Callable[[int], None]] = None,
+                 on_exit: Optional[Callable[[int], None]] = None,
                  secrets: Optional[List[str]] = None, max_failures: int = 8,
                  stdin_pipe: bool = False):
         self.name = name
@@ -68,7 +68,6 @@ class ManagedProcess:
         self.nice = nice
         self.logger = logger
         self._stdout_handler = stdout_handler
-        self._stdout_binary = stdout_binary
         self._on_exit = on_exit
         self._secrets = secrets or []
         self.max_failures = max_failures

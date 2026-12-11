@@ -9,12 +9,19 @@ All notable changes to OctoPTZ are recorded here. This project follows [Semantic
 - The OctoPTZ tab no longer stays on "connecting" with a black picture and no stream outputs when the page is opened directly on the OctoPTZ tab (for example after a reload or an update). The player now starts as soon as the camera list arrives. Found on the Raspberry Pi 4 while updating to 0.1.1.
 - Stream output URLs in the OctoPTZ tab use most of the column width instead of wrapping a few characters per line.
 - Installing MediaMTX while offline (or with GitHub unreachable) now shows a clear message instead of a server error.
+- *Settings → Recording → Storage limit* now works: every 10 minutes the oldest recordings are deleted while the folder is over the limit. Before, the setting was saved but ignored.
+- *Start browser playback muted* is now honoured. Before, playback always started muted.
+- The browser player page used a template name that OctoPrint 2.1 will no longer accept. The end-to-end test now fails on any OctoPrint deprecation warning that mentions OctoPTZ.
+- The MPEG-TS viewer count and FFmpeg command existed twice; there is now one implementation, used by the HTTP stream and the tests.
+- Values in the command strings MediaMTX runs through the shell are quoted. They were already restricted to safe characters, so this is defence in depth. SECURITY.md said no shell is ever involved; it now describes this case accurately.
+- A printer type other than Cartesian, CoreXY, bed-slinger or delta is refused.
 
 ### Changed
 
 - Project layout follows the [OctoPrint cookiecutter template](https://github.com/OctoPrint/cookiecutter-octoprint-plugin): `setup.py` (licence), `MANIFEST.in`, `babel.cfg`, `.editorconfig`, `Taskfile.yml`, `translations/`, `extras/octoptz.md` (plugin repository listing) and GitHub issue forms.
 - The minimum OctoPrint version is now stated as 2.0, the only version tested (2.0.2).
 - `main` only holds the latest release; development happens on `develop`.
+- Removed code that nothing used (an unused frame generator, MediaMTX API helpers, write-only attributes) and the unused `max_bandwidth_kbps` setting, which had no control and no effect.
 - The setup wizard explains exactly what *Install MediaMTX* does (official release from github.com over HTTPS, SHA-256 checked, one file in OctoPrint's data folder, no administrator rights) and how to install it yourself instead. It also states that OctoPTZ never runs `sudo` or installs system packages.
 
 ## [0.1.1] — 2026-12-04
