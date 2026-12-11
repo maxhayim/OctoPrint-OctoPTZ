@@ -2,7 +2,7 @@
 
 All notable changes to OctoPTZ are recorded here. This project follows [Semantic Versioning](https://semver.org/) and the [Keep a Changelog](https://keepachangelog.com/) format.
 
-## [0.1.2] — 2026-12-04
+## [0.1.2] — 2026-12-11
 
 ### Fixed
 
@@ -12,6 +12,9 @@ All notable changes to OctoPTZ are recorded here. This project follows [Semantic
 
 ### Changed
 
+- Project layout follows the [OctoPrint cookiecutter template](https://github.com/OctoPrint/cookiecutter-octoprint-plugin): `setup.py` (licence), `MANIFEST.in`, `babel.cfg`, `.editorconfig`, `Taskfile.yml`, `translations/`, `extras/octoptz.md` (plugin repository listing) and GitHub issue forms.
+- The minimum OctoPrint version is now stated as 2.0, the only version tested (2.0.2).
+- `main` only holds the latest release; development happens on `develop`.
 - The setup wizard explains exactly what *Install MediaMTX* does (official release from github.com over HTTPS, SHA-256 checked, one file in OctoPrint's data folder, no administrator rights) and how to install it yourself instead. It also states that OctoPTZ never runs `sudo` or installs system packages.
 
 ## [0.1.1] — 2026-12-04

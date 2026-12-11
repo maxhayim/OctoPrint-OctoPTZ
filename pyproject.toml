@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +8,12 @@ version = "0.1.2"
 description = "Follow. Control. Stream. Physical PTZ camera control, automatic 3D print tracking and multi-protocol streaming for OctoPrint."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Max Hayim" }]
-license = { text = "AGPL-3.0-or-later" }
+dynamic = ["license"]  # set in setup.py, as in the OctoPrint cookiecutter template
 requires-python = ">=3.9,<4"
 keywords = ["octoprint", "ptz", "camera", "onvif", "visca", "rtsp", "webrtc", "3d printing"]
 classifiers = [
     "Framework :: OctoPrint",
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Operating System :: POSIX :: Linux",
 ]
 # Core dependencies only. Everything here must install cleanly through the
@@ -31,7 +30,7 @@ dependencies = [
 # armv7 on piwheels. Kept optional because a failed OpenCV build must never
 # block installing the plugin; Diagnostics shows the exact install command.
 tracking = ["opencv-python-headless>=4.5", "numpy>=1.21"]
-develop = ["pytest>=7", "OctoPrint>=1.10"]
+develop = ["pytest>=7", "OctoPrint>=2.0", "go-task-bin"]
 
 [project.entry-points."octoprint.plugin"]
 octoptz = "octoprint_octoptz"

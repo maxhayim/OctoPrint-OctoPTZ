@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+recursive-include octoprint_octoptz/templates *
+recursive-include octoprint_octoptz/translations *
+recursive-include octoprint_octoptz/static *

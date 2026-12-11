@@ -1,0 +1,79 @@
+name: 🐛 Report a bug
+description: Create a bug report to help improve OctoPTZ
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        **Thank you for wanting to report a bug in OctoPTZ!**
+
+          * First, be sure you are running the [latest version of OctoPTZ](https://github.com/maxhayim/OctoPrint-OctoPTZ/releases).
+          * [Enable debug logging for the plugin](https://docs.octoprint.org/en/main/configuration/logging_yaml.html):
+            *Settings* > *OctoPrint* > *Logging* > *Logging Levels*, select "octoprint.plugins.octoptz" and set Level to "DEBUG".
+            Save, then restart OctoPrint and reproduce the problem.
+          * Include a [Systeminfo Bundle](https://community.octoprint.org/t/what-is-a-systeminfo-bundle-and-how-can-i-obtain-one/29887)
+            and the OctoPTZ Diagnostics report (*Settings* > *OctoPTZ* > *Diagnostics* > *Download report*, which has passwords, tokens and stream keys removed).
+          * Security problem? Please don't open a public issue; see [SECURITY.md](https://github.com/maxhayim/OctoPrint-OctoPTZ/blob/main/SECURITY.md).
+          * A camera that doesn't work? The [camera report](https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md) asks for the details needed.
+  - type: textarea
+    attributes:
+      label: The problem
+      description: >-
+        What were you trying to do, step by step, and what happened that you did not expect?
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Environment
+  - type: input
+    attributes:
+      label: Version of OctoPTZ
+      description: Can be found in *Settings* > *Plugin Manager*, next to "OctoPTZ".
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of OctoPrint
+      description: Can be found in the lower left corner of the web interface.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Operating system and hardware running OctoPrint
+      description: >-
+        OctoPi (version from `/etc/octopi_version`), other Linux, macOS? Raspberry Pi model or other hardware?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Camera, video input and PTZ driver
+      description: For example "Reolink E1 Zoom, RTSP in, Reolink driver" or "USB webcam, USB in, no PTZ".
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser and its operating system
+      description: If the problem is in the user interface, always include if unsure.
+  - type: markdown
+    attributes:
+      value: |
+        ## Logs and other files needed for analysis
+  - type: checkboxes
+    attributes:
+      label: Checklist of files to include below
+      options:
+        - label: Systeminfo Bundle (always include!)
+          required: true
+        - label: OctoPTZ Diagnostics report
+        - label: Contents of the JavaScript browser console (always include for user interface problems)
+        - label: Screenshots or videos showing the problem (always include for user interface problems)
+  - type: textarea
+    attributes:
+      label: Additional information & file uploads
+      description: Please remove anything private (addresses, passwords, stream keys) before uploading.

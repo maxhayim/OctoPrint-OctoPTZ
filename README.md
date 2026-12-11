@@ -153,7 +153,7 @@
 <pre>
 python -m venv .venv &amp;&amp; . .venv/bin/activate
 pip install -e ".[develop,tracking]"
-pytest -q                 # 77 tests; integration tests need ffmpeg + mediamtx on PATH
+pytest -q                 # 81 tests; integration tests need ffmpeg + mediamtx on PATH
 pytest -q -m "not integration"
 </pre>
 
@@ -168,7 +168,7 @@ pytest -q -m "not integration"
       <td>✅ Installs from the release URL and loads. H.264 encoding uses the Pi's hardware encoder (<code>h264_v4l2m2m</code>), about 0.85–0.9 Mbit/s at 640×480. MJPEG out runs at about 10 fps, snapshots return 640×480 JPEGs, and the camera is OctoPrint's webcam in the Control tab. Whole-system CPU stayed at 13–16%, memory at 14%, no throttling.</td></tr>
   <tr><td>macOS (Apple silicon) and GitHub Actions (Ubuntu 24.04)</td>
       <td>Full test suite: a real OctoPrint server, MediaMTX and FFmpeg with a simulated PTZ head</td>
-      <td>✅ All 77 tests pass</td></tr>
+      <td>✅ All 81 tests pass</td></tr>
 </table>
 
 <p>Not tried on real hardware yet: a motorised PTZ camera, tracking with OpenCV on the Pi, WebRTC from another device (needs <em>LAN</em> access), and publishing to YouTube or Twitch.</p>

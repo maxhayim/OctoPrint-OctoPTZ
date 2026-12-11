@@ -8,7 +8,7 @@ authors:
 - Max Hayim
 license: AGPLv3
 
-date: 2026-12-04
+date: 2026-12-11
 
 homepage: https://github.com/maxhayim/OctoPrint-OctoPTZ
 source: https://github.com/maxhayim/OctoPrint-OctoPTZ
@@ -96,6 +96,6 @@ attributes:
 
 ## Testing
 
-77 automated tests run in GitHub Actions on Python 3.9 to 3.13. They include protocol-level tests for every driver and integration tests with real MediaMTX and FFmpeg. One test starts a real OctoPrint 2.0.2 server with the virtual printer, where a simulated PTZ head follows a live test stream while a G-code file prints to completion.
+81 automated tests run in GitHub Actions on Python 3.9 to 3.13. They include protocol-level tests for every driver and integration tests with real MediaMTX and FFmpeg. One test starts a real OctoPrint 2.0.2 server with the virtual printer, where a simulated PTZ head follows a live test stream while a G-code file prints to completion.
 
 Documentation, the compatibility list and the camera report template are in the [repository](https://github.com/maxhayim/OctoPrint-OctoPTZ).
