@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://octoprint.org/">
-    <img src="https://img.shields.io/badge/OctoPrint-1.10%2B%20%7C%202.x-blue" alt="OctoPrint Version">
+    <img src="https://img.shields.io/badge/OctoPrint-2.0%2B-blue" alt="OctoPrint Version">
   </a>
   <a href="https://www.python.org/">
     <img src="https://img.shields.io/badge/Python-3.9%2B-blue" alt="Python Version">
@@ -29,6 +29,9 @@
 
 > [!IMPORTANT]
 > **Hardware status:** OctoPTZ runs on a real Raspberry Pi 4 (OctoPi 1.1.0, OctoPrint 2.0.2) with a Logitech C920 webcam and a real printer: video, snapshots, MJPEG and the OctoPrint webcam integration work there (see <a href="#tested-on">Tested On</a>). **Motorised pan/tilt/zoom has not been tried on a physical PTZ camera yet.** The PTZ drivers follow the published protocols and pass their tests against a simulated head, but every PTZ model in the <a href="docs/compatibility.md">compatibility matrix</a> is still *expected*, not *verified*. If you try one, please <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ/issues/new?template=camera_report.md">report it</a>.
+
+> [!NOTE]
+> **AI involvement:** OctoPTZ was developed with Claude (Anthropic) from my own specification. It is listed as `ai-developed`. I maintain it and test it on my own hardware.
 
 <h2>Screenshots</h2>
 
@@ -93,7 +96,7 @@
 <h2>Requirements</h2>
 
 <ul>
-  <li>OctoPrint 1.10 or newer (developed and tested on 2.0.2), Python 3.9+.</li>
+  <li>OctoPrint 2.0 or newer (developed and tested on 2.0.2; older versions are untested), Python 3.9+.</li>
   <li><strong>FFmpeg</strong> — already on OctoPi; otherwise <code>sudo apt install ffmpeg</code>.</li>
   <li><strong>MediaMTX</strong> — the <em>Install MediaMTX</em> button in Settings → OctoPTZ downloads the official release for your machine into the plugin's data folder. No root needed.</li>
   <li><strong>OpenCV</strong> (optional, for tracking): <code>pip install "OctoPrint-OctoPTZ[tracking]"</code> in OctoPrint's virtualenv. Diagnostics shows the exact command.</li>
@@ -150,7 +153,7 @@
 <pre>
 python -m venv .venv &amp;&amp; . .venv/bin/activate
 pip install -e ".[develop,tracking]"
-pytest -q                 # 76 tests; integration tests need ffmpeg + mediamtx on PATH
+pytest -q                 # 77 tests; integration tests need ffmpeg + mediamtx on PATH
 pytest -q -m "not integration"
 </pre>
 
@@ -165,7 +168,7 @@ pytest -q -m "not integration"
       <td>✅ Installs from the release URL and loads. H.264 encoding uses the Pi's hardware encoder (<code>h264_v4l2m2m</code>), about 0.85–0.9 Mbit/s at 640×480. MJPEG out runs at about 10 fps, snapshots return 640×480 JPEGs, and the camera is OctoPrint's webcam in the Control tab. Whole-system CPU stayed at 13–16%, memory at 14%, no throttling.</td></tr>
   <tr><td>macOS (Apple silicon) and GitHub Actions (Ubuntu 24.04)</td>
       <td>Full test suite: a real OctoPrint server, MediaMTX and FFmpeg with a simulated PTZ head</td>
-      <td>✅ All 76 tests pass</td></tr>
+      <td>✅ All 77 tests pass</td></tr>
 </table>
 
 <p>Not tried on real hardware yet: a motorised PTZ camera, tracking with OpenCV on the Pi, WebRTC from another device (needs <em>LAN</em> access), and publishing to YouTube or Twitch.</p>

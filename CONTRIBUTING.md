@@ -30,10 +30,15 @@ To try it in a real OctoPrint: `octoprint serve --basedir /tmp/op-dev` and enabl
 - Run external programs with argument lists, never shell strings built from user input.
 - No secrets in logs, exceptions, URLs shown to users or test fixtures.
 
+## Branches
+
+- **`main` always holds the latest release.** The OctoPrint Plugin Repository installs OctoPTZ from `main.zip`, so nothing unreleased goes there.
+- **`develop`** is where work happens. At each release, `develop` is merged into `main`, then the release is tagged on `main`.
+
 ## Pull Request Guidelines
 
 1. **Fork** the repository.
-2. Create a branch: `git checkout -b feature/my-change`.
+2. Create a branch from `develop`: `git checkout -b feature/my-change develop`, and open the pull request against `develop`.
 3. Add or update tests, and run `pytest`.
 4. Update `CHANGELOG.md` under *Unreleased*.
 5. Open a pull request describing what changed and how you tested it. Say whether you tested on real hardware, and which.
